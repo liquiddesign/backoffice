@@ -44,12 +44,15 @@
 	<main class="bo-signin-main">
 		<div class="bo-signin-center">
 		<div class="bo-signin-box">
-			<div class="bo-signin-project">
+			{* Projekt vede na jeho web; webUrl bývá relativní (/), takže vede na web téhož prostředí. *}
+			{var ?string $webUrl = $config->webUrl}
+			<div n:tag="$webUrl ? 'a' : 'div'" n:attr="href: $webUrl, title: $webUrl ? 'Přejít na web' . ($envHost ? ' ' . $envHost : '') : null" n:class="bo-signin-project, $webUrl ? is-link">
 				<span n:if="$logo" class="bo-signin-project-logo">{$logo|noescape}</span>
 				<span class="bo-signin-project-text">
 					<strong>{$config->subtitle ?? $config->title}</strong>
 					<span n:if="$config->signIn->headline">{$config->signIn->headline}</span>
 				</span>
+				<svg n:if="$webUrl" class="bo-signin-project-go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
 			</div>
 			<div class="bo-signin-head">
 				<h1>{if $signIn->isCodeStep()}Ověření ve dvou krocích{else}Přihlášení{/if}</h1>

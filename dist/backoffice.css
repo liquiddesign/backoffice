@@ -694,7 +694,14 @@ button.bo-cal-day:hover, a.bo-cal-day:hover { outline: 1px solid #b9a3cc; }
 .bo-tree-indent { color: var(--adm-muted); white-space: pre; }
 
 /* Přihlášení (templates/signIn.latte): vlevo panel Liquid Admin, vpravo přihlášení projektu */
-.bo-signin-body { background: var(--adm-surface); }
+.bo-signin-body {
+	background: var(--adm-surface);
+	/* Barvy Liquid Admin (z loga) pro formulář; projekt na přihlášení má jen znak a název. */
+	--la-primary: #2d6aa6;
+	--la-primary-600: #245a8f;
+	--la-primary-soft: #e8f0f8;
+	--la-ring: #d3e3f3;
+}
 .bo-signin { display: flex; flex-wrap: wrap; min-height: 100vh; }
 .bo-signin-panel {
 	flex: 1 1 520px;
@@ -727,7 +734,13 @@ button.bo-cal-day:hover, a.bo-cal-day:hover { outline: 1px solid #b9a3cc; }
 .bo-signin-main { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 32px; padding: 48px 24px 28px; box-sizing: border-box; }
 .bo-signin-center { flex: 1; display: flex; align-items: center; justify-content: center; }
 .bo-signin-box { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 18px; }
-.bo-signin-project { display: flex; align-items: center; gap: 12px; padding-bottom: 20px; margin-bottom: 8px; border-bottom: 1px solid var(--adm-line-soft); }
+.bo-signin-project { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: -10px -12px 8px; border-radius: var(--adm-radius); text-decoration: none; position: relative; }
+.bo-signin-project::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -10px; border-bottom: 1px solid var(--adm-line-soft); }
+.bo-body a.bo-signin-project:hover { background: var(--adm-surface-2); }
+.bo-signin-project-go { margin-left: auto; flex: none; color: var(--adm-muted); opacity: 0; transition: opacity .15s; }
+.bo-signin-project.is-link:hover .bo-signin-project-go, .bo-signin-project.is-link:focus-visible .bo-signin-project-go { opacity: 1; }
+@media (hover: none) { .bo-signin-project-go { opacity: 1; } }
+.bo-body a.bo-signin-project:focus-visible { outline: 2px solid var(--la-primary); outline-offset: 2px; }
 .bo-signin-project-logo { display: inline-flex; width: 44px; flex: none; color: var(--adm-primary); }
 .bo-signin-project-logo svg { display: block; width: 100%; height: auto; }
 .bo-signin-project-text { display: flex; flex-direction: column; line-height: 1.3; }
@@ -759,15 +772,17 @@ button.bo-cal-day:hover, a.bo-cal-day:hover { outline: 1px solid #b9a3cc; }
 	color: var(--adm-ink);
 	font: 400 14.5px var(--adm-font);
 }
-.bo-body .bo-signin-input:focus { outline: none; border-color: var(--adm-primary); box-shadow: 0 0 0 3px #e4d6f0; }
+.bo-body .bo-signin-input:focus { outline: none; border-color: var(--la-primary); box-shadow: 0 0 0 3px var(--la-ring); }
 .bo-body .bo-signin-code { height: 54px; text-align: center; letter-spacing: .35em; font: 500 22px var(--adm-mono); }
 .bo-signin-password { position: relative; }
 .bo-signin-password .bo-signin-input { padding-right: 92px; }
-.bo-signin-reveal { position: absolute; top: 5px; right: 4px; height: 32px; padding: 0 10px; border: 0; border-radius: var(--adm-radius-sm); background: transparent; color: var(--adm-primary); font: 500 13px var(--adm-font); cursor: pointer; }
-.bo-signin-reveal:hover { background: var(--adm-primary-soft); }
-.bo-body .bo-signin-submit { width: 100%; height: 44px; justify-content: center; margin-top: 4px; font-size: 14.5px; }
-.bo-body .bo-signin-back { display: inline-flex; align-items: center; min-height: 44px; align-self: flex-start; font-weight: 500; font-size: 13.5px; text-decoration: none; }
-.bo-signin-reveal:focus-visible, .bo-body .bo-signin-submit:focus-visible, .bo-body .bo-signin-back:focus-visible { outline: 2px solid var(--adm-primary); outline-offset: 2px; }
+.bo-signin-reveal { position: absolute; top: 5px; right: 4px; height: 32px; padding: 0 10px; border: 0; border-radius: var(--adm-radius-sm); background: transparent; color: var(--la-primary); font: 500 13px var(--adm-font); cursor: pointer; }
+.bo-signin-reveal:hover { background: var(--la-primary-soft); }
+.bo-body .bo-signin-submit { width: 100%; height: 44px; justify-content: center; margin-top: 4px; font-size: 14.5px; background: var(--la-primary); color: #fff; }
+.bo-body .bo-signin-submit:hover { background: var(--la-primary-600); color: #fff; }
+.bo-body .bo-signin-back { display: inline-flex; align-items: center; min-height: 44px; align-self: flex-start; font-weight: 500; font-size: 13.5px; text-decoration: none; color: var(--la-primary); }
+.bo-body .bo-signin-back:hover { color: var(--la-primary-600); }
+.bo-signin-reveal:focus-visible, .bo-body .bo-signin-submit:focus-visible, .bo-body .bo-signin-back:focus-visible { outline: 2px solid var(--la-primary); outline-offset: 2px; }
 
 @media (max-width: 960px) {
 	/* Na telefonu napřed přihlášení, panel Liquid Admin až pod ním jako patička. */

@@ -87,7 +87,8 @@ Nové tabulky jen s prefixem `adm_`, migrace v balíku, projekt je pouští stá
   a Google 2FA jako dnes.
 - **Přihlašovací stránka** `Shell/templates/signIn.latte` (`ShellContext::SIGN_IN`): vlevo tmavý panel
   Liquid Admin (znak `dist/liquid-admin.png`, „Liquid Design s.r.o. · lqd.cz · ©“), vpravo přihlášení
-  projektu — jeho znak a název, štítek prostředí na řádku s nadpisem, krok s heslem a s kódem 2FA,
+  projektu — jeho znak a název jako odkaz na web (`webUrl`; relativní `/` vede na web téhož
+  prostředí), formulář v barvách Liquid Admin, štítek prostředí na řádku s nadpisem, krok s heslem a s kódem 2FA,
   hlášky a zablokování po neúspěšných pokusech. Na telefonu je přihlášení nahoře a panel pod ním.
   Balík dodává jen vzhled: presenter projektu nastaví šablonu a předá
   `ShellContext::createSignInView($presenter, $form, step, blockedMinutes, backHref)`; ověření hesla
