@@ -87,6 +87,8 @@ final class BackofficeExtension extends CompilerExtension
 			'navigation' => Expect::array()->default([]),
 			// slugy agend, které už nahradily svůj starý presenter (menu + přesměrování staré adresy)
 			'switched' => Expect::listOf('string')->default([]),
+			// slugy agend, které už kreslí Vue aplikace (přechod z Latte, viz docs/agendy-plan.md)
+			'vue' => Expect::listOf('string')->default([]),
 			// Obrázky agend: adresář na disku a jeho adresa na webu (výchozí %wwwDir%/userfiles, /userfiles).
 			'userDir' => Expect::string()->nullable(),
 			'userUrl' => Expect::string('/userfiles'),
@@ -160,7 +162,7 @@ final class BackofficeExtension extends CompilerExtension
 			->setFactory(FormFactory::class);
 
 		$builder->addDefinition($this->prefix('resources'))
-			->setFactory(ResourceRegistry::class, [new Statement('typed', [ResourceDefinition::class]), $config->switched]);
+			->setFactory(ResourceRegistry::class, [new Statement('typed', [ResourceDefinition::class]), $config->switched, $config->vue]);
 
 		if (!$config->bridge->enabled) {
 			return;

@@ -1,0 +1,24 @@
+{* Vue aplikace administrace — první načtení. Další přechody a odeslání formulářů už jsou JSON
+   (BackofficePresenter::sendPage, hlavička X-Backoffice-Page). *}
+{varType array $page}
+{varType array $assets}
+{varType string $pageJson}
+{varType string $iconsJson}
+{var ?string $nonce = $cspNonce ?? null}
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<title>{if $page['shell']['title']}{$page['shell']['title']} · {/if}{$page['shell']['appTitle']}</title>
+	<link rel="stylesheet" href="{$assets['css']}">
+	<link n:if="$assets['favicon']" rel="icon" href="{$assets['favicon']}">
+</head>
+<body class="bo-body">
+	<div id="bo-app"></div>
+	<script type="application/json" id="bo-page">{$pageJson|noescape}</script>
+	<script type="application/json" id="bo-icons">{$iconsJson|noescape}</script>
+	<script type="module" src="{$assets['app']}" n:attr="nonce: $nonce"></script>
+</body>
+</html>

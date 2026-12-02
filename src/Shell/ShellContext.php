@@ -18,6 +18,9 @@ final class ShellContext
 
 	public const SIGN_IN = __DIR__ . '/templates/signIn.latte';
 
+	/** HTML stránky Vue aplikace (první načtení; další přechody už jsou JSON). */
+	public const APP = __DIR__ . '/templates/app.latte';
+
 	public const ASSETS_DIR = __DIR__ . '/../../dist';
 
 	public function __construct(
@@ -46,6 +49,62 @@ final class ShellContext
 			dashboardHref: $this->safeLink($presenter, $this->config->dashboardLink),
 			legacy: $legacy,
 		);
+	}
+
+	/**
+	 * Shell pro Vue aplikaci: totéž co createView(), ale jako data (menu, hlavička, uživatel, prostředí).
+	 * @param array<mixed> $breadcrumbs
+	 * @param array<mixed> $buttons
+	 * @return array<string, mixed>
+	 */
+	public function payload(Presenter $presenter, string $title, array $breadcrumbs = [], array $buttons = []): array
+	{
+		$view = $this->createView($presenter, $title, $breadcrumbs, $buttons);
+		$navigation = [];
+
+		foreach ($view->navigation as $group) {
+			$items = [];
+
+			foreach ($group->items as $item) {
+				$items[] = [
+					'label' => $item->label,
+					'href' => $this->safeLink($presenter, $item->link, $item->args),
+					'icon' => $item->icon ?? $group->icon,
+					'active' => $item->active,
+				];
+			}
+
+			$navigation[] = ['title' => $group->title, 'items' => $items];
+		}
+
+		return [
+			'title' => $view->title,
+			'appTitle' => $this->config->title,
+			'subtitle' => $this->config->subtitle,
+			'breadcrumbs' => $view->breadcrumbs,
+			'buttons' => \array_map(static fn (mixed $button): string => (string) $button, $view->buttons),
+			'navigation' => $navigation,
+			'user' => $view->userName,
+			'userInitials' => $view->userInitials(),
+			'environment' => $this->config->environmentName(),
+			'environmentLabel' => $this->config->environmentLabel(),
+			'webUrl' => $this->config->webUrl,
+			'signOutHref' => $view->signOutHref,
+			'dashboardHref' => $view->dashboardHref,
+		];
+	}
+
+	/**
+	 * Adresy assetů Vue aplikace (pro šablonu APP).
+	 * @return array{css: string, app: string, favicon: string|null}
+	 */
+	public function appAssets(Presenter $presenter): array
+	{
+		return [
+			'css' => $this->assetHref($presenter, 'backoffice.css'),
+			'app' => $this->assetHref($presenter, 'app.js'),
+			'favicon' => $this->config->signIn->favicon,
+		];
 	}
 
 	/**

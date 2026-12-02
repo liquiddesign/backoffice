@@ -54,6 +54,22 @@ final class Icons
 		'tachometer-alt' => 'dashboard',
 	];
 
+	/**
+	 * Všechny ikony (i staré názvy Font Awesome) jako název → obsah SVG — pro Vue aplikaci.
+	 * @return array<string, string>
+	 */
+	public static function all(): array
+	{
+		/** @var array<string, string> $all */
+		$all = self::PATHS;
+
+		foreach (self::ALIASES as $alias => $name) {
+			$all[$alias] = $all[$name] ?? $all['dot'];
+		}
+
+		return $all;
+	}
+
 	public static function get(?string $name, int $size = 18): Html
 	{
 		$name = $name === null ? 'dot' : (self::ALIASES[$name] ?? $name);

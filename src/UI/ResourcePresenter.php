@@ -10,6 +10,7 @@ use Backoffice\Resource\Csv\CsvImporter;
 use Backoffice\Resource\Csv\CsvRowException;
 use Backoffice\Resource\Form\Field;
 use Backoffice\Resource\Form\FormFactory;
+use Backoffice\Resource\Form\FormProps;
 use Backoffice\Resource\Form\RichTextEditor;
 use Backoffice\Resource\List\ListControl;
 use Backoffice\Resource\ListView;
@@ -107,7 +108,28 @@ final class ResourcePresenter extends BackofficePresenter
 		}
 
 		$this->buttons = $this->defaultButtons();
+
+		if ($this->isVueAgenda()) {
+			$this->sendPage('ResourceList', $this['list']->pageProps());
+
+			return;
+		}
+
 		$this->template->setFile(__DIR__ . '/../Resource/templates/default.latte');
+	}
+
+	/**
+	 * Agendu kreslí Vue (backoffice: vue:) a Vue umí všechna její pole. Vlastní obrazovky a stránky
+	 * nastavení zatím zůstávají v Latte.
+	 */
+	public function isVueAgenda(): bool
+	{
+		$definition = $this->getDefinition();
+
+		return $this->registry->isVue($this->resource)
+			&& !$definition->getMeta()->isSettings()
+			&& !$this->hasListView()
+			&& FormProps::supports($definition->buildForm());
 	}
 
 	/**
@@ -880,6 +902,19 @@ final class ResourcePresenter extends BackofficePresenter
 
 				$control->setDisabled();
 			}
+		}
+
+		if ($this->isVueAgenda()) {
+			$template = $this->template;
+			$this->sendPage('ResourceForm', FormProps::build($this['form'], $template->sections, $this->mutations()) + [
+				'isNew' => $this->entity === null,
+				'lockReason' => $template->lockReason,
+				'notices' => \array_map(static fn (array $notice): array => ['level' => $notice[0], 'text' => $notice[1]], $template->notices),
+				'deleteUrl' => $this->entity !== null && $template->canDelete ? $this->link('delete!', ['id' => (string) $this->entity->getPK()]) : null,
+				'backHref' => $this->link('default', $this->listParameters()),
+			]);
+
+			return;
 		}
 
 		$this->template->setFile(__DIR__ . '/../Resource/templates/form.latte');

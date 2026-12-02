@@ -1,0 +1,17 @@
+{
+	"name": "backoffice-frontend",
+	"private": true,
+	"type": "module",
+	"description": "Vue aplikace administrace liquiddesign/backoffice; sestaví se do ../dist/app.js (commituje se).",
+	"scripts": {
+		"dev": "vite build --watch --mode development",
+		"build": "vite build"
+	},
+	"dependencies": {
+		"vue": "^3.5.13"
+	},
+	"devDependencies": {
+		"@vitejs/plugin-vue": "^5.2.1",
+		"vite": "^6.0.7"
+	}
+}

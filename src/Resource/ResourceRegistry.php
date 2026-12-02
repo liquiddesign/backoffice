@@ -18,9 +18,13 @@ final class ResourceRegistry
 	/**
 	 * @param list<\Backoffice\Resource\ResourceDefinition> $resources
 	 * @param list<string> $switched slugy agend, které už nahradily svůj starý presenter
+	 * @param list<string> $vue slugy agend, které kreslí Vue aplikace (ostatní zatím Latte)
 	 */
-	public function __construct(private readonly array $resources, private readonly array $switched = [])
-	{
+	public function __construct(
+		private readonly array $resources,
+		private readonly array $switched = [],
+		private readonly array $vue = [],
+	) {
 	}
 
 	public function get(string $slug): ?ResourceDefinition
@@ -48,6 +52,14 @@ final class ResourceRegistry
 		}
 
 		return $this->bySlug;
+	}
+
+	/**
+	 * Agendu kreslí Vue aplikace (backoffice: vue:). Přechodné, dokud nejsou ve Vue všechny agendy.
+	 */
+	public function isVue(string $slug): bool
+	{
+		return Arrays::contains($this->vue, $slug);
 	}
 
 	public function isSwitched(string $slug): bool

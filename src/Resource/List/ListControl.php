@@ -87,55 +87,143 @@ final class ListControl extends Control
 
 	public function render(): void
 	{
-		$list = $this->getList();
-		$collection = $this->filteredCollection();
-		$pager = new Pager($collection->enum(), $this->getPerPage(), $this->page);
-		[$sortKey, $direction] = $this->getSort();
-		$this->applySort($collection, $sortKey, $direction);
-		$collection->page($pager->page, $pager->perPage);
-
-		$presenter = $this->presenter();
-		$meta = $presenter->getDefinition()->getMeta();
-		$canEdit = $presenter->isAllowedAction('edit');
-		$priority = $list->getPriorityColumn();
-
 		$template = $this->getTemplate();
 		\assert($template instanceof Template);
-		$rows = $collection->toArray();
-		$usages = [];
-		$locked = [];
-		$undeletable = [];
 
-		foreach ($rows as $row) {
-			$locations = $presenter->getDefinition()->usages($row);
-			$usages[(string) $row->getPK()] = $locations === null ? null : \count($locations);
-			$locked[(string) $row->getPK()] = $presenter->getDefinition()->lockReason($row);
-			$undeletable[(string) $row->getPK()] = $presenter->getDefinition()->deleteBlockReason($row);
+		foreach ($this->state() as $name => $value) {
+			$template->{$name} = $value;
 		}
 
-		$template->list = $list;
-		$template->rows = $rows;
-		$template->usages = $usages;
-		$template->locked = $locked;
-		$template->undeletable = $undeletable;
-		$template->pager = $pager;
-		$template->sortKey = $sortKey;
-		$template->direction = $direction;
-		$template->mutations = $presenter->mutations();
-		$template->localizedColumns = $this->localizedColumns();
-		$template->filterValues = $this->filterValues();
-		$template->activeFilters = $this->activeFilters();
-		$template->perPageOptions = \array_values(\array_unique([...ListBuilder::PER_PAGE_OPTIONS, $list->getPerPage()]));
-		$template->canEdit = $canEdit;
-		$template->canDelete = $presenter->canDelete();
-		$template->hasDetail = $meta->hasDetail() && $canEdit;
-		$template->editable = $canEdit && $list->getEditableColumns() !== [];
-		$template->selection = $canEdit && ($list->getBulkActions() !== [] || ($list->hasBulkDelete() && $presenter->canDelete()));
-		$template->canReorder = $canEdit && $priority !== null && $sortKey === $priority->key && $direction === 'ASC';
-		$template->pkName = $this->pkName();
-		$template->treeLevels = $sortKey === ListBuilder::TREE ? $this->treeLevels() : [];
 		$template->setFile(__DIR__ . '/../templates/list.latte');
 		$template->render();
+	}
+
+	/**
+	 * Seznam jako data pro Vue komponentu ResourceList — tytéž hodnoty, odkazy a oprávnění jako šablona.
+	 * Akce se posílají stejným formulářem na signál submit! (action, ids[], row[id][sloupec]).
+	 * @return array<string, mixed>
+	 */
+	public function pageProps(): array
+	{
+		$state = $this->state();
+		$list = $this->getList();
+		$presenter = $this->presenter();
+		/** @var \Backoffice\Resource\List\Pager $pager */
+		$pager = $state['pager'];
+		$columns = [];
+
+		foreach ($list->getColumns() as $column) {
+			$columns[] = [
+				'key' => $column->key,
+				'label' => $column->label,
+				'type' => $column->type,
+				'narrow' => Arrays::contains([Column::TYPE_INTEGER, Column::TYPE_PRIORITY, Column::TYPE_CHECKBOX], $column->type),
+				'mono' => $column->isMono(),
+				'sortHref' => $column->isSortable() ? $this->sortLink($column) : null,
+				'sorted' => $state['sortKey'] === $column->key ? $state['direction'] : null,
+			];
+		}
+
+		$rows = [];
+
+		foreach ($state['rows'] as $row) {
+			\assert($row instanceof Entity);
+			$pk = (string) $row->getPK();
+			$cells = [];
+
+			foreach ($list->getColumns() as $column) {
+				$cells[] = $this->cellProps($row, $column, $state);
+			}
+
+			$locked = $state['locked'][$pk] ?? null;
+			$undeletable = $state['undeletable'][$pk] ?? null;
+			$usages = $state['usages'][$pk] ?? 0;
+			$rows[] = [
+				'id' => $pk,
+				'cells' => $cells,
+				'editHref' => $state['hasDetail'] ? $presenter->link('edit', ['id' => $pk]) : null,
+				'locked' => $locked,
+				'deleteBlocked' => $locked === null ? $undeletable : null,
+				'deleteUsageHref' => $state['canDelete'] && $locked === null && $undeletable === null && $usages > 0 ? $presenter->link('usage', ['id' => $pk]) : null,
+				'canDelete' => $state['canDelete'] && $locked === null && $undeletable === null && !$usages,
+			];
+		}
+
+		$filters = [];
+
+		foreach ($list->getFilters() as $filter) {
+			$items = [];
+
+			foreach ($filter->getItems() as $value => $label) {
+				$items[] = ['value' => (string) $value, 'label' => $label];
+			}
+
+			$filters[] = [
+				'name' => $this->getParameterId('f') . '[' . $filter->name . ']',
+				'label' => $filter->label,
+				'prompt' => $filter->getPrompt(),
+				'items' => $items,
+				'value' => $state['filterValues'][$filter->name],
+			];
+		}
+
+		$active = [];
+
+		foreach ($state['activeFilters'] as $name => $label) {
+			$active[] = ['label' => $label, 'href' => $this->withoutFilterLink((string) $name)];
+		}
+
+		$numbers = [];
+
+		foreach ($pager->numbers() as $number) {
+			$numbers[] = $number === null ? null : ['number' => $number, 'href' => $number === $pager->page ? null : $this->link('this', ['page' => $number])];
+		}
+
+		$bulk = [];
+
+		foreach ($list->getBulkActions() as $index => $action) {
+			$bulk[] = ['action' => 'bulk-' . $index, 'label' => $action->label];
+		}
+
+		return [
+			'search' => $list->hasSearch() ? [
+				'name' => $this->getParameterId('q'),
+				'value' => $this->q,
+				'placeholder' => $list->getSearchPlaceholder(),
+			] : null,
+			'filters' => $filters,
+			// Skrytá pole formuláře filtru (zachovat řazení a počet na stránce).
+			'filterHidden' => \array_filter([
+				$this->getParameterId('sort') => $this->sort,
+				$this->getParameterId('dir') => $this->dir,
+				$this->getParameterId('perPage') => $this->perPage ? (string) $this->perPage : '',
+			], static fn (string $value): bool => $value !== ''),
+			'filterAction' => $this->link('this', ['q' => '', 'f' => [], 'page' => 1]),
+			'activeFilters' => $active,
+			'resetHref' => $this->withoutFilterLink('*'),
+			'columns' => $columns,
+			'rows' => $rows,
+			'submitUrl' => $this->link('submit!'),
+			'selection' => $state['selection'],
+			'editable' => $state['editable'],
+			'canReorder' => $state['canReorder'],
+			'bulkActions' => $bulk,
+			'bulkDelete' => $list->hasBulkDelete() && $state['canDelete'],
+			'pager' => [
+				'total' => $pager->total,
+				'first' => $pager->total > 0 ? $pager->firstItem() : 0,
+				'last' => $pager->total > 0 ? $pager->lastItem() : 0,
+				'page' => $pager->page,
+				'pages' => $pager->pages,
+				'numbers' => $numbers,
+				'prevHref' => $pager->page > 1 ? $this->link('this', ['page' => $pager->page - 1]) : null,
+				'nextHref' => $pager->page < $pager->pages ? $this->link('this', ['page' => $pager->page + 1]) : null,
+				'perPage' => $pager->perPage,
+				'perPageOptions' => $state['perPageOptions'],
+				'perPageName' => $this->getParameterId('perPage'),
+				'perPageAction' => $this->link('this', ['perPage' => null, 'page' => 1]),
+			],
+		];
 	}
 
 	/**
@@ -235,6 +323,141 @@ final class ListControl extends Control
 		}
 
 		return \sprintf($pattern, \rawurlencode((string) $value));
+	}
+
+	/**
+	 * Hodnoty pro šablonu i pro Vue (pageProps).
+	 * @return array<string, mixed>
+	 */
+	private function state(): array
+	{
+		$list = $this->getList();
+		$collection = $this->filteredCollection();
+		$pager = new Pager($collection->enum(), $this->getPerPage(), $this->page);
+		[$sortKey, $direction] = $this->getSort();
+		$this->applySort($collection, $sortKey, $direction);
+		$collection->page($pager->page, $pager->perPage);
+
+		$presenter = $this->presenter();
+		$meta = $presenter->getDefinition()->getMeta();
+		$canEdit = $presenter->isAllowedAction('edit');
+		$priority = $list->getPriorityColumn();
+		$rows = $collection->toArray();
+		$usages = [];
+		$locked = [];
+		$undeletable = [];
+
+		foreach ($rows as $row) {
+			$locations = $presenter->getDefinition()->usages($row);
+			$usages[(string) $row->getPK()] = $locations === null ? null : \count($locations);
+			$locked[(string) $row->getPK()] = $presenter->getDefinition()->lockReason($row);
+			$undeletable[(string) $row->getPK()] = $presenter->getDefinition()->deleteBlockReason($row);
+		}
+
+		return [
+			'list' => $list,
+			'rows' => $rows,
+			'usages' => $usages,
+			'locked' => $locked,
+			'undeletable' => $undeletable,
+			'pager' => $pager,
+			'sortKey' => $sortKey,
+			'direction' => $direction,
+			'mutations' => $presenter->mutations(),
+			'localizedColumns' => $this->localizedColumns(),
+			'filterValues' => $this->filterValues(),
+			'activeFilters' => $this->activeFilters(),
+			'perPageOptions' => \array_values(\array_unique([...ListBuilder::PER_PAGE_OPTIONS, $list->getPerPage()])),
+			'canEdit' => $canEdit,
+			'canDelete' => $presenter->canDelete(),
+			'hasDetail' => $meta->hasDetail() && $canEdit,
+			'editable' => $canEdit && $list->getEditableColumns() !== [],
+			'selection' => $canEdit && ($list->getBulkActions() !== [] || ($list->hasBulkDelete() && $presenter->canDelete())),
+			'canReorder' => $canEdit && $priority !== null && $sortKey === $priority->key && $direction === 'ASC',
+			'pkName' => $this->pkName(),
+			'treeLevels' => $sortKey === ListBuilder::TREE ? $this->treeLevels() : [],
+		];
+	}
+
+	/**
+	 * Jedna buňka pro Vue (stejné větve jako šablona list.latte).
+	 * @param array<string, mixed> $state
+	 * @return array<string, mixed>
+	 */
+	private function cellProps(Entity $row, Column $column, array $state): array
+	{
+		$presenter = $this->presenter();
+		$pk = (string) $row->getPK();
+		$name = 'row[' . $pk . '][' . $column->key . ']';
+		$editable = $column->isEditable() && $state['canEdit'];
+
+		if ($column->type === Column::TYPE_MUTATIONS) {
+			$pills = [];
+
+			foreach ($state['mutations'] as $mutation) {
+				$filled = false;
+
+				if ($column->mutation !== null) {
+					$filled = (bool) $row->getValue($column->mutation, $mutation);
+				} else {
+					foreach ($state['localizedColumns'] as $localized) {
+						$filled = $filled || (string) $row->getValue($localized, $mutation) !== '';
+					}
+				}
+
+				$pills[] = ['code' => $mutation, 'filled' => $filled];
+			}
+
+			return ['kind' => 'mutations', 'pills' => $pills];
+		}
+
+		if ($column->type === Column::TYPE_IMAGE) {
+			return ['kind' => 'image', 'src' => $presenter->imageUrl($column->getDirectory(), $row->getValue($column->name))];
+		}
+
+		if ($column->type === Column::TYPE_FILE) {
+			$filename = $row->getValue($column->name);
+
+			return ['kind' => 'file', 'filename' => \is_scalar($filename) ? (string) $filename : '', 'href' => $presenter->fileUrl($column->getDirectory(), $filename)];
+		}
+
+		if ($column->type === Column::TYPE_USAGE) {
+			$count = $state['usages'][$pk] ?? null;
+
+			return ['kind' => 'usage', 'count' => $count, 'href' => $count ? $presenter->link('usage', ['id' => $pk]) : null];
+		}
+
+		if ($column->type === Column::TYPE_STATUS) {
+			$status = $column->getState($row->getValue($column->name));
+
+			return ['kind' => 'status', 'label' => $status[0] ?? null, 'variant' => $status[1] ?? null];
+		}
+
+		if ($column->type === Column::TYPE_CHECKBOX) {
+			return ['kind' => 'checkbox', 'checked' => (bool) $row->getValue($column->name), 'name' => $editable ? $name : null];
+		}
+
+		if ($editable) {
+			$value = $row->getValue($column->name, $column->mutation);
+
+			return [
+				'kind' => 'input',
+				'input' => Arrays::contains([Column::TYPE_INTEGER, Column::TYPE_PRIORITY], $column->type) ? 'number' : 'text',
+				'priority' => $column->type === Column::TYPE_PRIORITY,
+				'name' => $name,
+				'value' => \is_scalar($value) ? (string) $value : '',
+			];
+		}
+
+		$value = $this->cellValue($row, $column);
+
+		return [
+			'kind' => 'text',
+			'text' => \is_scalar($value) ? (string) $value : '',
+			'editHref' => $column->isLink() && $state['hasDetail'] ? $presenter->link('edit', ['id' => $pk]) : null,
+			'url' => $this->cellUrl($row, $column),
+			'indent' => $state['treeLevels'][$pk] ?? 0,
+		];
 	}
 
 	/**
