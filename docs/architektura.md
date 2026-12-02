@@ -76,12 +76,21 @@ Nové tabulky jen s prefixem `adm_`, migrace v balíku, projekt je pouští stá
   `headerTree`, `displayButtons`, `displayControls`, `tabs`.
 - **Ctrl K** — `SearchProvider` rozhraní; každá agenda může přidat zdroj (emise, novinky, stránky).
 - **Notifikace** — `NotificationProvider` (např. „Import selhal“, „Stránka čeká na publikaci“).
-- **Štítek prostředí** z `config/environments.neon` (DEV / TEST / STAGE; na produkci nic).
+- **Štítek prostředí** (DEV / TEST / STAGE; na produkci nic) — `Backoffice\Shell\Environment`. V konfiguraci
+  natvrdo (`environment: test`), nebo podle hostu za běhu (`environment: {test.pse.cz: test,
+  liquiddesign.work: dev}` — host přesně nebo jeho poddoména, co neodpovídá, je produkce). Jeden build
+  tak běží na všech prostředích a štítek se nesplete.
 - **Přihlášení a oprávnění** přes rozhraní `Backoffice\Security\AccessChecker` (přihlášen?, smí na
   odkaz?, jméno do hlavičky). Výchozí `UserAccessChecker` pustí každého přihlášeného Nette uživatele
   (playground). Projekt se starým adminem zaregistruje `Backoffice\Bridge\LegacyAdminAccessChecker`
   — ten se ptá `Admin\Administrator::isAllowed`, takže platí tytéž účty, role, `admin_permission`
-  a Google 2FA jako dnes. Vlastní přihlašovací obrazovka v balíku přijde až s odchodem od starého adminu.
+  a Google 2FA jako dnes.
+- **Přihlašovací stránka** `Shell/templates/signIn.latte` (`ShellContext::SIGN_IN`): vlevo panel v barvě
+  značky (znak, nadpis, text, štítek prostředí s hostem), vpravo formulář; krok s heslem, krok s kódem
+  2FA, hlášky a zablokování po neúspěšných pokusech. Balík dodává jen vzhled: presenter projektu
+  nastaví šablonu a předá `ShellContext::createSignInView($presenter, $form, step, blockedMinutes,
+  backHref)`; ověření hesla a kódu i počítání pokusů zůstává na projektu. Texty a znak v
+  `backoffice: signIn:` (`logo` = SVG s `fill="currentColor"`, `headline`, `text`, `footer`, `favicon`).
 
 ### Most pro staré presentery (hotovo v 0.x)
 

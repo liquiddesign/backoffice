@@ -13,7 +13,7 @@
 	<link rel="stylesheet" href="{$shell->cssHref}">
 	{block head}{/block}
 </head>
-<body n:class="bo-body, $shell->legacy ? bo-legacy, $envLabel ? 'bo-env-' . $shell->config->environment">
+<body n:class="bo-body, $shell->legacy ? bo-legacy, $envLabel ? 'bo-env-' . $shell->config->environmentName()">
 	<div n:if="$envLabel" class="bo-env-stripe"></div>
 	<div class="bo-app" data-bo-app>
 		<aside class="bo-side" id="bo-side" aria-label="Hlavní menu">

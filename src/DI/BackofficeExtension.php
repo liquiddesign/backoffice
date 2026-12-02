@@ -19,9 +19,11 @@ use Backoffice\Security\AccessChecker;
 use Backoffice\Security\ChangeLogger;
 use Backoffice\Security\NullChangeLogger;
 use Backoffice\Security\UserAccessChecker;
+use Backoffice\Shell\Environment;
 use Backoffice\Shell\Navigation;
 use Backoffice\Shell\ShellConfig;
 use Backoffice\Shell\ShellContext;
+use Backoffice\Shell\SignInConfig;
 use Backoffice\UI\AssetPresenter;
 use Backoffice\UI\ResourcePresenter;
 use Nette\Application\Application;
@@ -47,6 +49,8 @@ use Nette\Schema\Schema;
  *     title: Administrace
  *     subtitle: Burza cenných papírů Praha
  *     environment: dev # dev | test | stage | null (produkce = bez štítku)
+ *     # nebo podle hostu za běhu (host přesně nebo jeho poddoména; jinak produkce):
+ *     # environment: {test.pse.cz: test, stage.pse.cz: stage, liquiddesign.work: dev}
  *     webUrl: https://www.pse.cz
  *     signInLink: ':Admin:Login:default'
  *     signOutLink: 'logout!'
@@ -56,6 +60,9 @@ use Nette\Schema\Schema;
  *         enabled: true # staré presentery liquiddesign/admin v novém shellu
  *         head: %appDir%/Admin/templates/legacyHead.latte
  *         foot: %appDir%/Admin/templates/legacyFoot.latte
+ *     signIn: # přihlašovací stránka (Backoffice\Shell\SignInConfig)
+ *         logo: %appDir%/Admin/templates/logo.svg
+ *         headline: Administrace webu pse.cz
  * ```
  *
  * Bez routePrefix si projekt přidá routy sám: Backoffice\Routing\Routes::add($router, 'administrace').
@@ -67,7 +74,11 @@ final class BackofficeExtension extends CompilerExtension
 		return Expect::structure([
 			'title' => Expect::string('Administrace'),
 			'subtitle' => Expect::string()->nullable(),
-			'environment' => Expect::anyOf('dev', 'test', 'stage', null)->default(null),
+			'environment' => Expect::anyOf(
+				Expect::anyOf(...Environment::NAMES),
+				Expect::arrayOf(Expect::anyOf(...Environment::NAMES), 'string'),
+				null,
+			)->default(null),
 			'webUrl' => Expect::string()->nullable(),
 			'signInLink' => Expect::string(':Admin:Login:default'),
 			'signOutLink' => Expect::string()->nullable(),
@@ -84,6 +95,13 @@ final class BackofficeExtension extends CompilerExtension
 				'head' => Expect::string()->nullable(),
 				'foot' => Expect::string()->nullable(),
 			]),
+			'signIn' => Expect::structure([
+				'logo' => Expect::string()->nullable(),
+				'headline' => Expect::string()->nullable(),
+				'text' => Expect::string()->nullable(),
+				'footer' => Expect::string()->nullable(),
+				'favicon' => Expect::string()->nullable(),
+			]),
 		]);
 	}
 
@@ -97,13 +115,14 @@ final class BackofficeExtension extends CompilerExtension
 			->setFactory(ShellConfig::class, [
 				'title' => $config->title,
 				'subtitle' => $config->subtitle,
-				'environment' => $config->environment,
+				'environment' => new Statement(Environment::class, ['config' => $config->environment]),
 				'webUrl' => $config->webUrl,
 				'signInLink' => $config->signInLink,
 				'signOutLink' => $config->signOutLink,
 				'dashboardLink' => $config->dashboardLink,
 				'legacyHead' => $config->bridge->head,
 				'legacyFoot' => $config->bridge->foot,
+				'signIn' => new Statement(SignInConfig::class, (array) $config->signIn),
 			]);
 
 		$builder->addDefinition($this->prefix('navigation'))

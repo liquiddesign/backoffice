@@ -1,0 +1,108 @@
+{varType Backoffice\Shell\SignInView $signIn}
+{var ?string $nonce = $cspNonce ?? null}
+{var Backoffice\Shell\ShellConfig $config = $signIn->config}
+{var ?string $envLabel = $config->environmentLabel()}
+{var ?string $envHost = $config->environment->host()}
+{var ?string $logo = $config->signIn->logoSvg()}
+{* Po zablokování stačí jedna hláška — o zablokování. *}
+{var array $flashMessages = !$signIn->isBlocked() && isset($flashes) && is_iterable($flashes) ? $flashes : []}
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Přihlášení · {$config->title}{if $config->subtitle} · {$config->subtitle}{/if}</title>
+	<link rel="stylesheet" href="{$signIn->cssHref}">
+	<link n:if="$config->signIn->favicon" rel="icon" href="{$config->signIn->favicon}">
+</head>
+<body n:class="bo-body, bo-signin-body, $envLabel ? 'bo-env-' . $config->environmentName()">
+<div class="bo-signin">
+	<aside class="bo-signin-panel">
+		<span n:if="$logo" class="bo-signin-watermark" aria-hidden="true">{$logo|noescape}</span>
+		<div class="bo-signin-brand">
+			<span n:if="$logo" class="bo-signin-logo">{$logo|noescape}</span>
+			<span>{$config->subtitle ?? $config->title}</span>
+		</div>
+		<div class="bo-signin-claim">
+			<h2>{$config->signIn->headline ?? $config->title}</h2>
+			<p n:if="$config->signIn->text">{$config->signIn->text}</p>
+		</div>
+		<div class="bo-signin-foot">
+			<span n:if="$envLabel" class="bo-signin-env"><span class="bo-signin-env-dot"></span>{$envLabel}{if $envHost} · {$envHost}{/if}</span>
+			<span n:if="$config->signIn->footer">{$config->signIn->footer}</span>
+		</div>
+	</aside>
+
+	<main class="bo-signin-main">
+		<div class="bo-signin-box">
+			<div class="bo-signin-head">
+				<h1>{if $signIn->isCodeStep()}Ověření ve dvou krocích{else}Přihlášení{/if}</h1>
+				<span n:if="$envLabel" class="bo-pill bo-env-pill bo-signin-head-env" title="{$envLabel}{if $envHost} · {$envHost}{/if}"><span class="bo-env-dot"></span><span class="bo-signin-head-env-text">{$envLabel}{if $envHost && !$signIn->isCodeStep()} · {$envHost}{/if}</span></span>
+			</div>
+			<p class="bo-signin-lead">
+				{if $signIn->isCodeStep()}Zadejte šestimístný kód z aplikace Google Authenticator.{else}Přihlaste se svým účtem administrace.{/if}
+			</p>
+
+			{foreach $signIn->errors as $error}
+				<div class="bo-signin-alert is-error" role="alert">{$error}</div>
+			{/foreach}
+			{foreach $flashMessages as $flash}
+				<div n:class="bo-signin-alert, in_array($flash->type, ['error', 'danger'], true) ? 'is-error' : 'is-info'" role="alert">{$flash->message}</div>
+			{/foreach}
+
+			{if $signIn->form}
+				{foreach $signIn->form->getErrors() as $formError}
+					<div class="bo-signin-alert is-error" role="alert">{$formError}</div>
+				{/foreach}
+			{/if}
+
+			{if $signIn->isBlocked()}
+				<div class="bo-signin-alert is-warn" role="alert">
+					Příliš mnoho neúspěšných pokusů.
+					{if $signIn->blockedMinutes}Přihlásit se půjde znovu za {$signIn->blockedMinutes} {$signIn->blockedMinutes === 1 ? 'minutu' : ($signIn->blockedMinutes < 5 ? 'minuty' : 'minut')}.{else}Zkuste to znovu později.{/if}
+				</div>
+			{elseif $signIn->isCodeStep()}
+				{form $signIn->form, class => 'bo-signin-form'}
+					<div class="bo-signin-field">
+						<label n:name="$signIn->codeField">Kód z aplikace</label>
+						<input n:name="$signIn->codeField" class="bo-signin-input bo-signin-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" autofocus>
+					</div>
+					<button n:name="$signIn->submitField" class="bo-btn bo-btn-primary bo-signin-submit">Ověřit a přihlásit</button>
+				{/form}
+				<a n:if="$signIn->backHref" href="{$signIn->backHref}" class="bo-signin-back">← Zpět na přihlášení</a>
+			{else}
+				{form $signIn->form, class => 'bo-signin-form'}
+					<div class="bo-signin-field">
+						<label n:name="$signIn->userField">Login</label>
+						<input n:name="$signIn->userField" class="bo-signin-input" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
+					</div>
+					<div class="bo-signin-field">
+						<label n:name="$signIn->passwordField">Heslo</label>
+						<div class="bo-signin-password">
+							<input n:name="$signIn->passwordField" class="bo-signin-input" autocomplete="current-password">
+							<button type="button" class="bo-signin-reveal" data-bo-reveal hidden>Zobrazit</button>
+						</div>
+					</div>
+					<button n:name="$signIn->submitField" class="bo-btn bo-btn-primary bo-signin-submit">Přihlásit se</button>
+				{/form}
+			{/if}
+		</div>
+	</main>
+</div>
+<script n:attr="nonce: $nonce">
+	document.querySelectorAll('[data-bo-reveal]').forEach(function (button) {
+		var input = button.parentNode.querySelector('input');
+		button.hidden = false;
+		button.setAttribute('aria-pressed', 'false');
+		button.addEventListener('click', function () {
+			var show = input.type === 'password';
+			input.type = show ? 'text' : 'password';
+			button.textContent = show ? 'Skrýt' : 'Zobrazit';
+			button.setAttribute('aria-pressed', show ? 'true' : 'false');
+			input.focus();
+		});
+	});
+</script>
+</body>
+</html>

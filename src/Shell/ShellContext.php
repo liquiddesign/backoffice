@@ -7,6 +7,7 @@ namespace Backoffice\Shell;
 use Backoffice\Security\AccessChecker;
 use Nette\Application\UI\InvalidLinkException;
 use Nette\Application\UI\Presenter;
+use Nette\Forms\Form;
 
 /**
  * Skládá ShellView pro jednu stránku — pro nativní presentery balíku i pro staré presentery přes most.
@@ -14,6 +15,8 @@ use Nette\Application\UI\Presenter;
 final class ShellContext
 {
 	public const LAYOUT = __DIR__ . '/templates/@layout.latte';
+
+	public const SIGN_IN = __DIR__ . '/templates/signIn.latte';
 
 	public const ASSETS_DIR = __DIR__ . '/../../dist';
 
@@ -42,6 +45,30 @@ final class ShellContext
 			signOutHref: $this->safeLink($presenter, $this->config->signOutLink),
 			dashboardHref: $this->safeLink($presenter, $this->config->dashboardLink),
 			legacy: $legacy,
+		);
+	}
+
+	/**
+	 * Přihlašovací stránka v podobě shellu. Presenter projektu si nastaví šablonu
+	 * (`$this->template->setFile(ShellContext::SIGN_IN)`) a předá do ní `signIn` z této metody.
+	 * @param list<string> $errors
+	 */
+	public function createSignInView(
+		Presenter $presenter,
+		?Form $form,
+		string $step = SignInView::STEP_PASSWORD,
+		array $errors = [],
+		?int $blockedMinutes = null,
+		?string $backHref = null,
+	): SignInView {
+		return new SignInView(
+			config: $this->config,
+			cssHref: $this->assetHref($presenter, 'backoffice.css'),
+			form: $form,
+			step: $step,
+			errors: $errors,
+			blockedMinutes: $blockedMinutes,
+			backHref: $backHref,
 		);
 	}
 
