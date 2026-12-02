@@ -4,7 +4,12 @@
 // chybová stránka, soubor) se otevře normálně.
 import { reactive } from 'vue';
 
+// Stránky, které tahle sestava aplikace umí (nastaví App.vue).
+export const knownPages = new Set();
+
 export const app = reactive({
+	// Verze aplikace načtená v prohlížeči (ze serveru při prvním načtení).
+	bootVersion: null,
 	page: null,
 	// Každá nová stránka ze serveru = nové vykreslení (data komponent se berou z props znovu).
 	version: 0,
@@ -69,7 +74,9 @@ export async function visit(href, { method = 'GET', body = null, replace = false
 		return;
 	}
 
-	if (!data.component) {
+	// Bez komponenty (Latte agenda) nebo s jinou verzí aplikace (mezitím nasazeno): načíst celou stránku.
+	if (!data.component || data.version !== app.bootVersion || !knownPages.has(data.component)) {
+		app.dirty = false;
 		window.location.href = response.url || url.href;
 
 		return;

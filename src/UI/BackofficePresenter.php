@@ -84,6 +84,7 @@ abstract class BackofficePresenter extends Presenter
 			'props' => $props,
 			'shell' => $this->shell->payload($this, $this->title, $this->breadcrumbs, $this->buttons),
 			'flashes' => $this->pageFlashes(),
+			'version' => $this->shell->appVersion(),
 		];
 
 		if ($this->isPageRequest()) {

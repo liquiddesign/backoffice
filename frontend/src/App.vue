@@ -1,6 +1,6 @@
 <script setup>
 import { computed, watchEffect } from 'vue';
-import { app } from './router.js';
+import { app, knownPages } from './router.js';
 import Shell from './components/Shell.vue';
 import ResourceList from './pages/ResourceList.vue';
 import ResourceForm from './pages/ResourceForm.vue';
@@ -8,6 +8,7 @@ import CalendarView from './pages/CalendarView.vue';
 
 // Stránky podle jména komponenty, které posílá server (sendPage).
 const pages = { ResourceList, ResourceForm, CalendarView };
+Object.keys(pages).forEach((name) => knownPages.add(name));
 const page = computed(() => app.page);
 const component = computed(() => pages[page.value.component] ?? null);
 

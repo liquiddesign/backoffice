@@ -95,6 +95,17 @@ final class ShellContext
 	}
 
 	/**
+	 * Verze sestavené Vue aplikace (dist/app.js). Stránka ji nese s sebou; když se liší od verze
+	 * načtené v prohlížeči (mezitím nasazeno), aplikace se načte znovu celá.
+	 */
+	public function appVersion(): string
+	{
+		$path = self::ASSETS_DIR . '/app.js';
+
+		return \is_file($path) ? (string) \filemtime($path) . '-' . (string) \filesize($path) : '0';
+	}
+
+	/**
 	 * Adresy assetů Vue aplikace (pro šablonu APP).
 	 * @return array{css: string, app: string, favicon: string|null}
 	 */
