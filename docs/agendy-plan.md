@@ -95,6 +95,16 @@ Správce souborů, Administrátoři/Role/Log.
 - 18. 11. 2026: editor v etapě 4 zůstává TinyMCE (stejné chování a stejné HTML jako ve starém adminu),
   jen v novém obalu pole; Tiptap případně později. Layouty (šablony TinyMCE) se proto přenášejí beze změny.
 
+- 2. 12. 2026: **všechny stránky administrace kreslí Vue 3** (rozhodla Marina, s Oldřichem probráno).
+  Server (Nette) zůstává zdrojem pravdy — přihlášení, 2FA, oprávnění, validace, ukládání, log změn,
+  „Vrátit“, háčky agend — a vydává JSON API generované z `ResourceDefinition` (schéma, řádky, záznam,
+  uložení, mazání, přepínače, pořadí, hromadné akce, nahrávání, vazby, CSV). Vue aplikace (Vite,
+  vue-router) kreslí libovolnou agendu obecnými komponentami podle schématu; vlastní obrazovky jsou
+  Vue komponenty ze stejných stavebních kamenů. Inspirace Dokonalý nájemník (Nette API + Vue SPA,
+  asistent) a LiquidAdmin, ale ne jejich převzetí: udělat znovu, kompaktněji, bez ručního kódu pro
+  každou entitu. Latte vzhled agend zůstane jen do převedení všech agend, pak se smaže. Staré stránky
+  (most) zůstávají serverové, dokud je někdo nepřepíše.
+
 ## Otevřené otázky
 
 - adresy: zatím `<prefix>/r/<agenda>`; hezčí (`/neobchodni-dny`) jde přidat později
