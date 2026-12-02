@@ -371,7 +371,7 @@ Ukládání, mazání, práva a log zůstávají na presenteru. Obrazovka má k 
 | `render()` | vykreslí obrazovku (povinné) |
 | `headerButtons()` | prvky v hlavičce vpravo (přepínač roku); výchozí „Nový: …“ podle práva |
 | `focus(Entity)` | nastaví stav tak, aby byl záznam vidět (rok podle data) — volá se po uložení, před smazáním a na detailu |
-| `newForm()` | formulář nového záznamu k vložení do obrazovky (null bez práva); uloží se jako stránka „Nový“ a vrátí na seznam |
+| `newForm()` | formulář nového záznamu k vložení do obrazovky (null bez práva); samostatná komponenta presenteru `newForm`, takže může být vidět i vedle rozbalené úpravy (`editForm()`); uloží se jako stránka „Nový“ a vrátí na seznam |
 | `prepareFormTemplate()` | do šablony `$fieldsTemplate`, `$fields`, `$mutations`, `$newForm` a k rozbalenému záznamu `$imageUrls`, `$fileInfo`, `$relationLabels` — pole se vykreslí `{include $fieldsTemplate, form: $form, fields: $fields, mutations: $mutations}` |
 | `editedId()`, `closeEdit()`, `editForm()` | úprava v řádku: obrazovka vrátí id rozbaleného záznamu (nebo `ListView::EDIT_NEW`), presenter na něj naváže formulář `form` a uloží ho jako stránka záznamu; po uložení zavolá `closeEdit()` a vrátí se na seznam |
 | signál `toggle!` (`id`, `column`, POST `value=1\|0`) | přepínač v řádku, uloží se hned; jen sloupec seznamu `checkbox()->editable()` bez jazyka |
@@ -382,8 +382,17 @@ Stav obrazovky patří do `#[Persistent]` vlastností — v adrese jsou jako `vi
 a drží se v odkazech na seznam z detailu, v drobečcích i po uložení a smazání.
 
 Komponenty pro obrazovky: `Backoffice\Resource\View\YearCalendar` (roční kalendář po měsících,
-šablona `YearCalendar::TEMPLATE`; klik na volný den zapíše datum do pole `pickTarget`) a třídy CSS
-`bo-split`, `bo-notice`, `bo-stepper`, `bo-rows`, `bo-form-stack`.
+šablona `YearCalendar::TEMPLATE`) a třídy CSS `bo-split`, `bo-notice`, `bo-stepper`, `bo-rows`,
+`bo-form-stack`. Kalendář umí:
+
+- klik na volný den zapíše datum do pole `pickTarget`, den zvýrazní a zvýrazní i kartu formuláře
+  s `data-bo-pick-card` a její pole; `$picked` = den vybraný předem (po přepnutí roku);
+- `$yearUrl` s místy `__YEAR__` a `__DATE__`: datum z jiného roku zadané do pole přepne kalendář;
+- `$proposed` (datum → popisek): návrh dnů čárkovaně, klik den vyřadí a vrátí. Potvrzení je formulář
+  `data-bo-proposal-form` (dostane `excluded[]`), počet v `data-bo-proposal-count`, proužky
+  `bo-cal-strip` s `data-bo-proposal-strip` / `data-bo-proposal-quiet` a tlačítka
+  `data-bo-proposal-hide` / `data-bo-proposal-show` (schovaný návrh = běžné volné dny);
+- v seznamu `bo-rows-item` + `bo-rows-edit` (úprava rozbalená pod řádkem), ikony `is-active`, `is-danger`.
 
 Příklad: `App\Stock\Backoffice\HolidayCalendar` v PSE (neobchodní dny podle návrhu).
 

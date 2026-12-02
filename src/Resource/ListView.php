@@ -63,7 +63,8 @@ abstract class ListView extends Control
 	}
 
 	/**
-	 * Formulář nového záznamu, nebo null, když na založení uživatel nemá právo.
+	 * Formulář nového záznamu, nebo null, když na založení uživatel nemá právo. Je to samostatná
+	 * komponenta („newForm“), takže může být vidět zároveň s rozbalenou úpravou (editForm()).
 	 */
 	final protected function newForm(): ?Form
 	{
@@ -71,7 +72,7 @@ abstract class ListView extends Control
 			return null;
 		}
 
-		$form = $this->presenter()->getComponent('form');
+		$form = $this->presenter()->getComponent('newForm');
 		\assert($form instanceof Form);
 
 		return $form;

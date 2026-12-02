@@ -250,9 +250,21 @@
 /* Stránka */
 .bo-page { padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 20px; }
 
-.bo-page-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+/* Hlavička stránky: fialový pruh s drobečky, názvem a tlačítky (podle návrhu). */
+.bo-page-head { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 16px 22px; border-radius: var(--adm-radius); background: var(--adm-primary); color: #fff; }
 .bo-page-title { flex: 1; min-width: 260px; }
-.bo-body .bo-page-title h1 { margin: 0; font-size: 22px; font-weight: 500; color: var(--adm-ink); line-height: 1.3; }
+.bo-body .bo-page-title h1 { margin: 0; font-size: 22px; font-weight: 500; color: #fff; line-height: 1.3; }
+.bo-page-head .bo-crumbs { color: rgba(255, 255, 255, .72); }
+.bo-body .bo-page-head .bo-crumbs a { color: rgba(255, 255, 255, .85); }
+.bo-body .bo-page-head .bo-crumbs a:hover { color: #fff; }
+.bo-body .bo-page-head .bo-btn-primary { background: #fff; color: var(--adm-primary); }
+.bo-body .bo-page-head .bo-btn-primary:hover { background: var(--adm-primary-soft); color: var(--adm-primary-600); }
+.bo-body .bo-page-head .bo-btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .55); }
+.bo-body .bo-page-head .bo-btn-outline:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.bo-body .bo-page-head .bo-btn-ghost { color: #fff; }
+.bo-body .bo-page-head .bo-btn-ghost:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.bo-body .bo-page-head .bo-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.bo-page-head .bo-stepper { border-color: transparent; }
 .bo-page-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 .bo-crumbs { font-size: 12.5px; color: var(--adm-muted); margin-bottom: 4px; display: flex; gap: 6px; flex-wrap: wrap; }
@@ -336,7 +348,7 @@
 
 /* Formulář (nativní stránky) */
 .bo-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-.bo-field label { font-size: 13px; font-weight: 500; color: var(--adm-text-2); }
+.bo-field > label:not(.bo-check) { font-size: 13.5px; font-weight: 600; color: var(--adm-ink); }
 .bo-input {
 	height: 38px;
 	padding: 0 10px;
@@ -349,6 +361,11 @@
 	width: 100%;
 }
 .bo-input:focus { outline: 2px solid var(--adm-primary); outline-offset: -1px; border-color: var(--adm-primary); }
+/* Povinné pole: proužek vlevo (podle návrhu). */
+.bo-body .bo-input[required]:not([type=checkbox]):not([type=radio]) { box-shadow: inset 3px 0 0 #b9a3cc; }
+/* Štítek jazyka s vlajkou u jazykových polí. */
+.bo-lang { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px 0 5px; border-radius: 12px; background: var(--adm-primary-soft); color: var(--adm-primary); font-size: 11px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; box-sizing: border-box; }
+.bo-lang svg { flex: none; border-radius: 2px; }
 
 /* Most: obsah starého adminu (Bootstrap 4 + AdminLTE) uvnitř karty */
 .bo-legacy-card > .bo-card-body { padding: 16px; overflow-x: auto; }
@@ -412,7 +429,7 @@ textarea.bo-code { min-height: 320px; font-family: var(--adm-mono, ui-monospace,
 .bo-form { display: flex; flex-direction: column; gap: 20px; padding-bottom: 72px; }
 .bo-form .bo-card-body { max-width: 980px; }
 .bo-field { border: 0; padding: 0; min-width: 0; }
-.bo-field legend { font-size: 13px; font-weight: 500; color: var(--adm-text-2); padding: 0; margin-bottom: 6px; }
+.bo-field legend { font-size: 13.5px; font-weight: 600; color: var(--adm-ink); padding: 0; margin-bottom: 6px; }
 .bo-req { color: var(--adm-danger); }
 .bo-help { margin: 0; font-size: 12.5px; color: var(--adm-muted); }
 .bo-input.is-invalid { border-color: var(--adm-danger); }
@@ -501,7 +518,15 @@ button.bo-cal-day:hover, a.bo-cal-day:hover { outline: 1px solid #b9a3cc; }
 .bo-cal-day.is-weekend { background: #f2f4f7; color: #8a94a1; }
 .bo-cal-day.is-marked { background: var(--adm-primary); color: #fff; font-weight: 700; }
 .bo-cal-day.is-today { font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--adm-primary); }
-.bo-cal-day.is-picked { box-shadow: 0 0 0 2px #2f80ed; }
+.bo-cal-day.is-picked { background: rgba(80, 3, 127, .22); color: var(--adm-primary); font-weight: 700; box-shadow: inset 0 0 0 1.5px rgba(80, 3, 127, .55); }
+/* Návrh dnů k potvrzení (YearCalendar $proposed): čárkovaně; vyřazený a schovaný jako běžný den. */
+.bo-cal-day.is-proposed { background: var(--adm-primary-soft); color: var(--adm-primary); font-weight: 700; outline: 1.5px dashed #8f63b3; outline-offset: -2px; cursor: pointer; }
+.bo-cal-day.is-proposed.is-excluded { background: transparent; color: var(--adm-text); font-weight: 400; outline: 1px dashed #cfd5de; }
+.bo-cal-day.is-proposed.is-off { background: transparent; color: var(--adm-text); font-weight: 400; outline: 0; }
+.bo-cal-day.is-proposed.is-off.is-picked { background: rgba(80, 3, 127, .22); color: var(--adm-primary); font-weight: 700; }
+/* Formulář, do kterého kalendář zapsal datum (data-bo-pick-card). */
+[data-bo-pick-card].is-picked { box-shadow: 0 0 0 2px rgba(80, 3, 127, .35); transition: box-shadow .2s; }
+.bo-body .bo-input.is-picked { border-color: #a98bc4; background: #fcfaff; }
 
 /* Řádkový seznam v kartě (seznam dnů vedle kalendáře) */
 .bo-rows { padding: 4px 18px 8px; }
@@ -791,3 +816,23 @@ button.bo-cal-day:hover, a.bo-cal-day:hover { outline: 1px solid #b9a3cc; }
 	.bo-signin-panel { flex: none; padding: 24px; gap: 16px; min-height: 0; }
 	.bo-signin-claim, .bo-signin-watermark { display: none; }
 }
+
+/* Neobchodní dny a jiné kalendáře: název karty větší, přepínač roku hned za ním. */
+.bo-body .bo-card-head h2.bo-cal-title { flex: none; font-size: 20px; font-weight: 600; }
+.bo-card-head .bo-stepper { height: 32px; }
+.bo-card-head .bo-stepper a { width: 26px; height: 26px; }
+.bo-card-head .bo-legend { margin-left: auto; }
+.bo-cal-strip { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; padding: 10px 18px; border-bottom: 1px solid #e6dcef; background: #faf8fc; font-size: 13.5px; line-height: 1.45; color: var(--adm-text-2); }
+.bo-cal-strip > span { flex: 1; min-width: 260px; }
+.bo-cal-strip form { display: contents; }
+.bo-cal-strip[hidden] { display: none; }
+.bo-cal-strip.is-quiet { background: var(--adm-surface-2); border-bottom-color: var(--adm-line-soft); color: var(--adm-muted); font-size: 13px; padding: 8px 18px; }
+.bo-cal-hint { padding: 0 18px 14px; font-size: 12.5px; color: var(--adm-muted); }
+/* Řádek seznamu s akcemi a úpravou rozbalenou pod ním (např. Neobchodní dny). */
+.bo-rows-item.is-open { border-bottom: 0; }
+.bo-rows-action { margin: 0; display: inline-flex; }
+.bo-body .bo-btn-icon.is-active { background: var(--adm-primary-soft); color: var(--adm-primary); }
+.bo-body .bo-btn-icon.is-danger:hover { background: var(--adm-danger-soft); color: var(--adm-danger); }
+.bo-rows-edit { margin: 2px 0 12px; padding: 12px; border: 1px solid #e6dcef; border-radius: var(--adm-radius); background: #faf8fc; }
+.bo-rows-edit .bo-field { margin-bottom: 10px; }
+.bo-rows-edit-actions { display: flex; gap: 8px; }

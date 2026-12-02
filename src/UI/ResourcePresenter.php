@@ -747,6 +747,21 @@ final class ResourcePresenter extends BackofficePresenter
 		return $form;
 	}
 
+	/**
+	 * Formulář nového záznamu ve vlastní obrazovce seznamu (ListView::newForm()) — samostatný,
+	 * aby mohl být vidět i vedle rozbalené úpravy jiného záznamu (ta má „form“).
+	 */
+	protected function createComponentNewForm(): Form
+	{
+		$form = $this->createComponentForm();
+		// Před ostatními kontrolami: nový záznam, i když je v obrazovce rozbalený jiný k úpravě.
+		\array_unshift($form->onValidate, function (): void {
+			$this->entity = null;
+		});
+
+		return $form;
+	}
+
 	protected function createComponentImportForm(): Form
 	{
 		$form = new Form();

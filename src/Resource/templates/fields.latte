@@ -13,7 +13,7 @@
 				{formContainer $field->name}
 					{foreach $mutations as $mutation}
 						<div class="bo-locale-item">
-							<label n:name="$mutation" class="bo-locale-label"><span class="bo-pill">{$mutation|upper}</span></label>
+							<label n:name="$mutation" class="bo-locale-label"><span class="bo-lang">{Backoffice\Shell\Flags::get($mutation)}{$mutation|upper}</span></label>
 							{if $field->isRichText()}
 								{include richText, field: $field, mutation: $mutation, control: $formContainer[$mutation]}
 							{else}

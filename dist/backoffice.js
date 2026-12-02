@@ -112,11 +112,124 @@
 			warn.textContent = day.hasAttribute('data-bo-weekend') ? (input.dataset.boWeekendWarning || '') : '';
 		}
 
+		// Formulář, do kterého se datum zapsalo, se zvýrazní (karta s data-bo-pick-card a jeho pole).
+		var card = input.closest('[data-bo-pick-card]');
+
+		if (card) {
+			card.classList.add('is-picked');
+			card.querySelectorAll('.bo-input').forEach(function (el) {
+				el.classList.add('is-picked');
+			});
+		}
+
 		var next = input.form && Array.prototype.find.call(input.form.elements, function (el) {
 			return el !== input && el.matches('input:not([type=hidden]), textarea') && el.value === '';
 		});
 
 		(next || input).focus();
+	});
+
+	// Kalendář: datum z jiného roku zadané do pole přepne kalendář na ten rok (data-bo-cal-url
+	// s místy __YEAR__ a __DATE__); datum zůstane vybrané.
+	document.addEventListener('change', function (event) {
+		var input = event.target;
+
+		if (!input.id) {
+			return;
+		}
+
+		var cal = document.querySelector('[data-bo-cal-target="' + input.id + '"][data-bo-cal-url]');
+		var match = cal && /^(\d{4})-\d{2}-\d{2}$/.exec(input.value || '');
+
+		if (!match || match[1] === cal.dataset.boCalYear) {
+			return;
+		}
+
+		window.location.href = cal.dataset.boCalUrl.replace('__YEAR__', match[1]).replace('__DATE__', input.value);
+	});
+
+	// Návrh dnů v kalendáři (data-bo-proposal): klik den vyřadí nebo vrátí, formulář potvrzení
+	// (data-bo-proposal-form) pošle vyřazené jako excluded[]; počet je v [data-bo-proposal-count].
+	// Tlačítko data-bo-proposal-hide návrh schová, data-bo-proposal-show ho vrátí.
+	function proposalForm() {
+		return document.querySelector('[data-bo-proposal-form]');
+	}
+
+	function proposalSync() {
+		var form = proposalForm();
+
+		if (!form) {
+			return;
+		}
+
+		form.querySelectorAll('input[name="excluded[]"]').forEach(function (el) {
+			el.remove();
+		});
+
+		var count = 0;
+
+		document.querySelectorAll('[data-bo-proposal]').forEach(function (day) {
+			if (day.classList.contains('is-excluded')) {
+				var hidden = document.createElement('input');
+				hidden.type = 'hidden';
+				hidden.name = 'excluded[]';
+				hidden.value = day.dataset.boProposal;
+				form.appendChild(hidden);
+			} else {
+				count++;
+			}
+		});
+
+		document.querySelectorAll('[data-bo-proposal-count]').forEach(function (el) {
+			el.textContent = String(count);
+		});
+
+		var submit = form.querySelector('[type=submit]');
+
+		if (submit) {
+			submit.disabled = count === 0;
+		}
+	}
+
+	document.addEventListener('click', function (event) {
+		var day = event.target.closest('[data-bo-proposal]');
+
+		if (day && !day.classList.contains('is-off')) {
+			var excluded = day.classList.toggle('is-excluded');
+			day.setAttribute('aria-pressed', excluded ? 'false' : 'true');
+			proposalSync();
+
+			return;
+		}
+
+		var toggle = event.target.closest('[data-bo-proposal-hide], [data-bo-proposal-show]');
+
+		if (!toggle) {
+			return;
+		}
+
+		var show = toggle.hasAttribute('data-bo-proposal-show');
+		document.querySelectorAll('[data-bo-proposal-strip]').forEach(function (el) {
+			el.hidden = !show;
+		});
+		document.querySelectorAll('[data-bo-proposal-quiet]').forEach(function (el) {
+			el.hidden = show;
+		});
+		// Schovaný návrh: dny se chovají jako ostatní volné dny (klik je zapíše do formuláře).
+		var target = document.querySelector('[data-bo-cal-target]');
+		document.querySelectorAll('[data-bo-proposal]').forEach(function (el) {
+			el.classList.toggle('is-off', !show);
+			el.removeAttribute('aria-pressed');
+
+			if (!show && target) {
+				el.setAttribute('data-bo-pick', el.dataset.boProposal);
+				el.setAttribute('data-bo-pick-target', target.dataset.boCalTarget);
+			} else {
+				el.removeAttribute('data-bo-pick');
+				el.removeAttribute('data-bo-pick-target');
+				el.setAttribute('aria-pressed', el.classList.contains('is-excluded') ? 'false' : 'true');
+			}
+		});
 	});
 
 	// Formátovaný text: skripty editoru (RichTextEditor::scripts()) se načtou jednou, pak se nad každou
