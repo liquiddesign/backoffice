@@ -34,10 +34,22 @@ Balík má obecné pohledy, které agenda jen nastaví — bez vlastního Vue k�
 | Pohled | Komponenta | Pro co | Příklad |
 |---|---|---|---|
 | `View\CalendarView` | `CalendarView` | záznamy s datem: rok po měsících, výběr dne do „Přidat“, úprava pod řádkem, mazání, návrh dnů pro prázdný rok | PSE Neobchodní dny (`HolidayResource::createListView()`) |
+| `View\RowListView` | `RowListView` | řádky s náhledem: obrázek, název, štítky, adresa; pořadí přetažením a šipkami (hned), přepínač Zobrazit na webu, úprava v řádku nebo na stránce záznamu, přepínač pohledu v hlavičce, náhled bloku z dlaždic | PSE Rychlé odkazy, Slider na homepage |
 
 `CalendarView` (repository, title, dateColumn, texts, proposals): texty přepisují `CalendarView::TEXTS`
 (`%d` = rok), `proposals` vrátí pro rok `RRRR-MM-DD → [title, data]` a „Potvrdit“ je uloží (s vyřazenými
 dny v `excluded[]`). Latte `render()` zůstává na dobu přechodu (agenda mimo `vue:`).
+
+`RowListView` (repository, row, edit, texts, hint, modes, preview, hiddenColumn, wideImage, numbered,
+order): `row(entity, view)` vrátí title, text, image, icon, pills, line, note, shown (viz popis třídy);
+`edit` je `EDIT_INLINE` (formulář agendy pod řádkem) nebo `EDIT_PAGE` (Upravit vede na stránku
+záznamu); `modes` jsou tlačítka pohledu v hlavičce (`view->mode()`), `preview` náhled vpravo
+(`RowListView::PREVIEW`). Přepínač ukládá `hiddenColumn` přes `toggle!` (v seznamu agendy
+`checkbox(…)->editable()`), pořadí `reorder!` (`$list->priority()`).
+
+Obrazovka, která formulář agendy neukazuje (`ListView::showsForm()` = false, např. `EDIT_PAGE`), jde
+do Vue, i když Vue ještě neumí všechna pole formuláře — ten pak zůstane na stránce záznamu v Latte
+(přechod mezi nimi je normální načtení stránky).
 
 ## Přechod agend
 
@@ -50,7 +62,7 @@ Zatím umí: seznam (hledání, filtry, řazení, stránkování, výběr a hrom
 „Uložit vše“, pořadí přetažením i šipkami, smazání, Vrátit) a formulář (text, textarea, číslo,
 zaškrtávátko, výběr, datum, datum a čas, jazykové texty s vlajkou; podmíněná pole, Ctrl S,
 hlídání neuložených změn). Chybí: obrázky a soubory, vazby, formátovaný text, vnořené seznamy,
-vlastní obrazovky kromě kalendáře (řádky s náhledem, strom…), stránka nastavení, „Kde se používá“, import.
+další vlastní obrazovky (strom…), stránka nastavení, „Kde se používá“, import.
 
 ## Build
 

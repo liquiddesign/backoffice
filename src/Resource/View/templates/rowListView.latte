@@ -1,0 +1,118 @@
+{* Řádky s náhledem (Backoffice\Resource\View\RowListView) — Latte varianta na dobu přechodu do Vue. *}
+{varType array $rows}
+{varType array|null $preview}
+{varType string $hint}
+{varType string|null $hintReorder}
+{varType string|null $count}
+{varType bool $canEdit}
+{varType bool $canReorder}
+{varType bool $inline}
+{varType bool $isNew}
+{varType Nette\Application\UI\Form|null $editForm}
+{varType string|null $addHref}
+{varType string $closeHref}
+{varType bool $wideImage}
+{varType bool $numbered}
+{varType array $texts}
+{var $I = Backoffice\Shell\Icons::class}
+
+{define editArea}
+	<div class="bo-rowlist-edit">
+		<form n:name="$editForm" class="bo-form-stack" novalidate>
+			<div n:foreach="$form->getOwnErrors() as $error" class="bo-flash bo-flash-error" role="alert"><span>{$error}</span></div>
+			{include $fieldsTemplate, form: $form, fields: $fields, mutations: $mutations}
+			<div class="bo-form-actions">
+				<span class="bo-grow"></span>
+				{* Mazání má vlastní formulář: tlačítko v editačním by poslalo i jeho _do=form-submit. *}
+				<button n:if="$deleteUrl" type="submit" form="bo-rowlist-delete" class="bo-btn bo-btn-ghost bo-btn-sm bo-btn-danger-text">Smazat</button>
+				<a class="bo-btn bo-btn-ghost bo-btn-sm" href="{$closeHref}">Zrušit</a>
+				<button n:name="save" class="bo-btn bo-btn-primary bo-btn-sm">{$isNew ? $texts['add'] : 'Uložit'}</button>
+			</div>
+		</form>
+		<form n:if="$deleteUrl" id="bo-rowlist-delete" method="post" action="{$deleteUrl}" data-bo-confirm="{$texts['deleteConfirm']}"></form>
+	</div>
+{/define}
+
+{define thumb}
+	<span n:class="bo-rowlist-thumb, $wideImage ? is-wide">
+		{if $row['image']}<img src="{$row['image']}" alt="" loading="lazy">{else}{Backoffice\Shell\Icons::get($row['icon'], 18)}{/if}
+	</span>
+{/define}
+
+<div n:class="$preview ? bo-split">
+	<section n:class="bo-card, $preview ? bo-split-main" aria-label="{$texts['list']}" style="overflow: hidden">
+		<div class="bo-rowlist-hint">
+			{$I::get($canReorder ? 'grip' : 'info', 14)}
+			<span>{$hint}</span>
+			<span n:if="$hintReorder">{$hintReorder}</span>
+			<span n:if="$count">{$count}</span>
+		</div>
+
+		<form n:if="$canReorder" id="bo-rowlist-reorder" method="post" action="{link reorder!}" hidden></form>
+
+		<div class="bo-rowlist" n:attr="data-bo-reorder: $canReorder ? 'bo-rowlist-reorder'">
+			<div n:foreach="$rows as $i => $row" id="row-{$row['id']}" n:class="bo-rowlist-item, $row['open'] ? is-open, !$row['shown'] ? is-muted" data-bo-reorder-item="{$row['id']}">
+				<div class="bo-rowlist-row">
+					<button n:if="$canReorder" type="button" class="bo-grip" data-bo-grip aria-label="Přesunout {$row['title'] ?? $i + 1} (šipky nahoru a dolů)" title="Přetáhnout">{$I::get('grip', 16)}</button>
+					<span n:if="$numbered" class="bo-rowlist-num">{$i + 1}</span>
+					{include thumb, row: $row}
+					<span class="bo-rowlist-main">
+						<strong>{$row['title'] ?? $texts['untitled']}</strong>
+						<small n:if="$row['text']">{$row['text']}</small>
+					</span>
+					<span class="bo-rowlist-meta">
+						<span n:if="$row['pills'] || $row['hidden']" class="bo-pills">
+							<span n:foreach="$row['pills'] as $pill" class="bo-pill bo-pill-{$pill['tone']}" title="{$pill['title']}">{$pill['text']}</span>
+							<span n:if="$row['hidden']" class="bo-pill bo-pill-mute">{$texts['hidden']}</span>
+						</span>
+						<span class="bo-mono">{$row['line'] ?? '—'}</span>
+						<small n:if="$row['note']" n:class="$row['note']['tone'] === 'ok' ? is-ok, $row['note']['tone'] === 'warn' ? is-warn">{$row['note']['text']}</small>
+					</span>
+					<span class="bo-rowlist-actions">
+						<form n:if="$row['switchUrl']" method="post" action="{$row['switchUrl']}">
+							<input type="hidden" name="value" value="{$row['hidden'] ? 0 : 1}">
+							<input type="checkbox" role="switch" class="bo-switch" n:attr="checked: !$row['hidden']" aria-label="{$texts['switch']}: {$row['title'] ?? $i + 1}" title="{$texts['switch']}" data-bo-autosubmit>
+						</form>
+						{if $inline}
+							<a n:if="$row['editHref']" class="bo-btn bo-btn-ghost bo-btn-sm" href="{$row['editHref']}" aria-expanded="{$row['open'] ? 'true' : 'false'}">{$row['open'] ? 'Zavřít' : 'Upravit'}</a>
+						{else}
+							<a class="bo-btn bo-btn-ghost bo-btn-sm" href="{$row['editHref']}">{$I::get('edit', 14)} {$canEdit ? 'Upravit' : 'Zobrazit'}</a>
+						{/if}
+					</span>
+				</div>
+				{if $row['open']}{include editArea, deleteUrl: $row['deleteUrl']}{/if}
+			</div>
+
+			<div n:if="$isNew" id="row-new" class="bo-rowlist-item is-open">
+				<div class="bo-rowlist-row">
+					<span class="bo-rowlist-thumb">{$I::get('plus', 18)}</span>
+					<span class="bo-rowlist-main"><strong>{$texts['newTitle']}</strong><small n:if="$texts['newText']">{$texts['newText']}</small></span>
+				</div>
+				{include editArea, deleteUrl: null}
+			</div>
+
+			<div n:if="!$rows && !$isNew" class="bo-rowlist-empty">{$texts['empty']}</div>
+		</div>
+
+		<a n:if="$addHref && !$isNew" class="bo-rowlist-add" href="{$addHref}">{$I::get('plus', 16)} {$texts['add']}</a>
+	</section>
+
+	<aside n:if="$preview" class="bo-split-side bo-sticky" aria-label="{$preview['title']}">
+		<section class="bo-card">
+			<div class="bo-card-head"><h2>{$preview['title']}</h2><span n:if="$preview['subtitle']" class="bo-muted">{$preview['subtitle']}</span></div>
+			<div class="bo-preview">
+				<div class="bo-preview-box">
+					<div n:if="$preview['heading']" class="bo-preview-title">{$preview['heading']}</div>
+					<div class="bo-preview-grid">
+						<div n:foreach="$preview['tiles'] as $row" class="bo-preview-tile">
+							<span class="bo-rowlist-thumb">{if $row['image']}<img src="{$row['image']}" alt="">{else}{$I::get($row['icon'], 16)}{/if}</span>
+							<span>{$row['title']}</span>
+						</div>
+					</div>
+					<div n:if="!$preview['tiles']" class="bo-muted">{$preview['empty']}</div>
+				</div>
+				<div n:if="$preview['note']" class="bo-preview-note">{$preview['note']}</div>
+			</div>
+		</section>
+	</aside>
+</div>

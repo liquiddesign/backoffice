@@ -142,6 +142,15 @@ abstract class ListView extends Control
 	}
 
 	/**
+	 * Ukazuje obrazovka formulář agendy (přidání, úprava v řádku)? Když ne, jde do Vue, i když
+	 * Vue ještě neumí všechna pole formuláře (ten zůstane na stránce záznamu v Latte).
+	 */
+	public function showsForm(): bool
+	{
+		return true;
+	}
+
+	/**
 	 * Data pro Vue komponentu pageComponent().
 	 * @return array<string, mixed>
 	 */

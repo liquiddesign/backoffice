@@ -104,7 +104,9 @@ final class ResourcePresenter extends BackofficePresenter
 			$view = $this->getListView();
 			$this->buttons = $view->headerButtons();
 
-			if ($this->registry->isVue($this->resource) && $view->pageComponent() !== null && FormProps::supports($this->getDefinition()->buildForm())) {
+			$vueForm = !$view->showsForm() || FormProps::supports($this->getDefinition()->buildForm());
+
+			if ($this->registry->isVue($this->resource) && $view->pageComponent() !== null && $vueForm) {
 				$this->sendPage($view->pageComponent(), $view->pageProps());
 
 				return;
