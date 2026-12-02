@@ -839,3 +839,44 @@ button.bo-cal-day:hover, a.bo-cal-day:hover { outline: 1px solid #b9a3cc; }
 .bo-rows-edit .bo-field { margin-bottom: 10px; }
 .bo-rows-edit-actions { display: flex; gap: 8px; }
 .bo-body .bo-btn[hidden] { display: none; }
+
+/* Řádky s náhledem — karty (RowListView::LAYOUT_CARDS), přepínač pohledu, náhled bloku */
+.bo-stack { display: flex; flex-direction: column; gap: 16px; }
+.bo-grow { flex: 1; min-width: 0; }
+.bo-ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bo-cards-hint { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: var(--adm-radius); background: #fff; border: 1px solid var(--adm-line); font-size: 13.5px; }
+.bo-cards-hint > .bo-ic { color: var(--adm-primary); }
+.bo-cards-hint .bo-muted { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.bo-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
+.bo-cards.is-saving { opacity: .6; pointer-events: none; }
+.bo-cards-item { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid var(--adm-line); border-radius: var(--adm-radius); box-shadow: 0 1px 2px rgba(30, 40, 55, .04); }
+.bo-cards-item.is-muted { opacity: .55; }
+.bo-cards-item.is-muted:hover, .bo-cards-item.is-muted:focus-within { opacity: .85; }
+.bo-cards-item.is-dragging { opacity: .35; }
+.bo-cards-media { position: relative; height: 150px; display: flex; align-items: flex-end; padding: 16px 18px; box-sizing: border-box; background: linear-gradient(120deg, var(--adm-primary) 0%, #2b0a45 100%); }
+.bo-cards-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bo-cards-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, .55) 100%); }
+.bo-cards-num { position: absolute; top: 10px; left: 10px; z-index: 1; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--adm-primary); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.bo-cards-title { position: relative; z-index: 1; max-width: 85%; color: #fff; font-size: 17px; font-weight: 700; line-height: 1.25; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.bo-cards-body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; min-width: 0; }
+.bo-cards-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--adm-line-soft); }
+.bo-cards-switch { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.bo-body .bo-cards-add { min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed #cdbfdb; border-radius: var(--adm-radius); background: #fbf9fd; color: var(--adm-primary); font-weight: 500; text-decoration: none; }
+.bo-body .bo-cards-add:hover { border-color: var(--adm-primary); background: var(--adm-primary-soft); }
+.bo-cards-add .bo-muted { font-weight: 400; font-size: 12.5px; }
+.bo-seg { display: inline-flex; border: 1px solid #cfd5de; border-radius: 4px; overflow: hidden; background: #fff; }
+.bo-body .bo-seg-item { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; font: 500 13px var(--adm-font, inherit); color: #3a4552; text-decoration: none; background: #fff; }
+.bo-body .bo-seg-item + .bo-seg-item { border-left: 1px solid #cfd5de; }
+.bo-body .bo-seg-item:hover { background: var(--adm-primary-soft); color: var(--adm-primary); }
+.bo-body .bo-seg-item.is-active { background: var(--adm-primary); color: #fff; }
+.bo-page-head .bo-seg { border-color: rgba(255, 255, 255, .55); background: transparent; }
+.bo-body .bo-page-head .bo-seg-item { background: transparent; color: #fff; }
+.bo-body .bo-page-head .bo-seg-item + .bo-seg-item { border-left-color: rgba(255, 255, 255, .55); }
+.bo-body .bo-page-head .bo-seg-item:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.bo-body .bo-page-head .bo-seg-item.is-active { background: #fff; color: var(--adm-primary); }
+.bo-body .bo-card-head h2.bo-card-label { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--adm-muted); }
+.bo-preview-tile .bo-preview-img { width: 32px; height: 32px; flex: none; border-radius: 6px; object-fit: cover; }
+.bo-preview-tile .bo-preview-icon { flex: none; color: var(--adm-primary); }
+@media (max-width: 600px) {
+	.bo-cards { grid-template-columns: minmax(0, 1fr); }
+}

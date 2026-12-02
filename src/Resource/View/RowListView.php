@@ -15,7 +15,7 @@ use StORM\Repository;
 
 /**
  * Obecný pohled „řádky s náhledem“: záznamy v pořadí jako na webu, s obrázkem, názvem, štítky
- * a řádkem s adresou; úchyt pro pořadí (ukládá se hned), přepínač Zobrazit na webu, úprava rozbalená
+ * a řádkem s adresou — pod sebou (LAYOUT_ROWS), nebo jako mřížka karet s velkým obrázkem (LAYOUT_CARDS); úchyt pro pořadí (ukládá se hned), přepínač Zobrazit na webu, úprava rozbalená
  * v řádku (EDIT_INLINE), nebo na stránce záznamu (EDIT_PAGE). Volitelně přepínač pohledu v hlavičce
  * (např. CS / EN web) a vpravo schematický náhled bloku z dlaždic zobrazených záznamů.
  *
@@ -53,6 +53,12 @@ final class RowListView extends ListView
 	/** Upravit vede na stránku záznamu. */
 	public const EDIT_PAGE = 'page';
 
+	/** Řádky pod sebou s malým obrázkem. */
+	public const LAYOUT_ROWS = 'rows';
+
+	/** Mřížka karet s velkým obrázkem a názvem přes něj (slidy, bannery). */
+	public const LAYOUT_CARDS = 'cards';
+
 	/** Výchozí texty; agenda je přepíše v $texts. count: %d zobrazeno z %d celkem (null = bez počtu). */
 	public const TEXTS = [
 		'list' => 'Záznamy',
@@ -61,10 +67,12 @@ final class RowListView extends ListView
 		'count' => '%d z %d zobrazeno',
 		'empty' => 'Zatím žádné záznamy.',
 		'add' => 'Přidat záznam',
+		'addText' => null,
 		'newTitle' => 'Nový záznam',
 		'newText' => null,
 		'untitled' => '(bez názvu)',
 		'switch' => 'Zobrazit na webu',
+		'switchShort' => 'Zobrazit',
 		'hidden' => 'Skryto',
 		'deleteConfirm' => 'Smazat záznam?',
 	];
@@ -100,6 +108,7 @@ final class RowListView extends ListView
 	 * @param array<string, string> $modes pohledy v hlavičce: klíč → popisek (první je výchozí)
 	 * @param array<string, string>|null $preview náhled vpravo (přepsané PREVIEW), null = bez náhledu
 	 * @param array<string, string> $order řazení; výchozí podle pořadí seznamu agendy
+	 * @param string $layout LAYOUT_ROWS, nebo LAYOUT_CARDS
 	 */
 	public function __construct(
 		private readonly Repository $repository,
@@ -113,6 +122,7 @@ final class RowListView extends ListView
 		private readonly bool $wideImage = false,
 		private readonly bool $numbered = false,
 		private readonly array $order = [],
+		private readonly string $layout = self::LAYOUT_ROWS,
 	) {
 		$this->texts = $texts + self::TEXTS;
 		$this->preview = $preview !== null ? $preview + self::PREVIEW : null;
@@ -144,12 +154,12 @@ final class RowListView extends ListView
 		$buttons = [];
 
 		if ($this->modes !== []) {
-			$group = Html::el('div', ['class' => 'bo-btn-group', 'role' => 'group', 'aria-label' => 'Pohled']);
+			$group = Html::el('div', ['class' => 'bo-seg', 'role' => 'group', 'aria-label' => 'Pohled']);
 
 			foreach ($this->modes as $mode => $label) {
 				$active = $this->mode() === $mode;
 				$group->addHtml(Html::el('a', [
-					'class' => 'bo-btn bo-btn-sm ' . ($active ? 'bo-btn-primary' : 'bo-btn-outline'),
+					'class' => 'bo-seg-item' . ($active ? ' is-active' : ''),
 					'href' => $this->link('this', ['mode' => $mode]),
 					'aria-current' => $active ? 'true' : null,
 					'data-bo-keep-scroll' => true,
@@ -160,7 +170,7 @@ final class RowListView extends ListView
 		}
 
 		if ($this->edit === self::EDIT_PAGE) {
-			return [...$buttons, ...$this->presenter()->defaultButtons()];
+			return [...$buttons, ...$this->presenter()->defaultButtons((string) $this->texts['add'])];
 		}
 
 		if ($this->canCreate()) {
@@ -272,7 +282,8 @@ final class RowListView extends ListView
 
 		$shown = \array_values(\array_filter($rows, static fn (array $row): bool => $row['shown']));
 		$hint = $this->hint !== null ? ($this->hint)($rows, $this) : null;
-		$canReorder = $canEdit && $editForm === null && $presenter->getDefinition()->buildList()->getPriorityColumn() !== null;
+		// Pořadí jde měnit i s rozbaleným záznamem (formulář se po uložení pořadí otevře znovu).
+		$canReorder = $canEdit && $presenter->getDefinition()->buildList()->getPriorityColumn() !== null;
 		$count = $this->texts['count'] !== null ? \sprintf($this->texts['count'], \count($shown), \count($rows)) : null;
 
 		return [
@@ -288,6 +299,7 @@ final class RowListView extends ListView
 			'editForm' => $editForm,
 			'addHref' => $this->canCreate() ? $this->addHref() : null,
 			'closeHref' => $this->link('this', ['open' => '']),
+			'layout' => $this->layout,
 			'wideImage' => $this->wideImage,
 			'numbered' => $this->numbered,
 			'texts' => $this->texts,

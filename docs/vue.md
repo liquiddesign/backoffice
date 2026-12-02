@@ -41,7 +41,8 @@ Balík má obecné pohledy, které agenda jen nastaví — bez vlastního Vue k�
 dny v `excluded[]`). Latte `render()` zůstává na dobu přechodu (agenda mimo `vue:`).
 
 `RowListView` (repository, row, edit, texts, hint, modes, preview, hiddenColumn, wideImage, numbered,
-order): `row(entity, view)` vrátí title, text, image, icon, pills, line, note, shown (viz popis třídy);
+order, layout): `layout` je `LAYOUT_ROWS` (řádky s malým obrázkem) nebo `LAYOUT_CARDS` (mřížka karet
+s obrázkem 150 px a názvem přes něj, karta „Přidat“ na konci); `row(entity, view)` vrátí title, text, image, icon, pills, line, note, shown (viz popis třídy);
 `edit` je `EDIT_INLINE` (formulář agendy pod řádkem) nebo `EDIT_PAGE` (Upravit vede na stránku
 záznamu); `modes` jsou tlačítka pohledu v hlavičce (`view->mode()`), `preview` náhled vpravo
 (`RowListView::PREVIEW`). Přepínač ukládá `hiddenColumn` přes `toggle!` (v seznamu agendy

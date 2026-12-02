@@ -11,6 +11,7 @@
 {varType Nette\Application\UI\Form|null $editForm}
 {varType string|null $addHref}
 {varType string $closeHref}
+{varType string $layout}
 {varType bool $wideImage}
 {varType bool $numbered}
 {varType array $texts}
@@ -39,6 +40,44 @@
 	</span>
 {/define}
 
+{if $layout === 'cards'}
+<div class="bo-stack">
+	<div class="bo-cards-hint" role="status">
+		{$I::get('info', 18)}
+		<span class="bo-grow">{$hint}</span>
+		<span n:if="$hintReorder" class="bo-muted">{$I::get('grip', 14)} {$hintReorder}</span>
+		<span n:if="$count" class="bo-muted">{$count}</span>
+	</div>
+	<form n:if="$canReorder" id="bo-rowlist-reorder" method="post" action="{link reorder!}" hidden></form>
+	<div class="bo-cards" aria-label="{$texts['list']}" n:attr="data-bo-reorder: $canReorder ? 'bo-rowlist-reorder'">
+		<article n:foreach="$rows as $i => $row" id="row-{$row['id']}" n:class="bo-cards-item, !$row['shown'] ? is-muted" data-bo-reorder-item="{$row['id']}">
+			<div class="bo-cards-media">
+				<img n:if="$row['image']" src="{$row['image']}" alt="" loading="lazy">
+				<span n:if="$numbered" class="bo-cards-num">{$i + 1}</span>
+				<strong class="bo-cards-title">{$row['title'] ?? $texts['untitled']}</strong>
+			</div>
+			<div class="bo-cards-body">
+				<span n:if="$row['pills'] || $row['hidden']" class="bo-pills">
+					<span n:foreach="$row['pills'] as $pill" class="bo-pill bo-pill-{$pill['tone']}" title="{$pill['title']}">{$pill['text']}</span>
+					<span n:if="$row['hidden']" class="bo-pill bo-pill-mute">{$texts['hidden']}</span>
+				</span>
+				<span class="bo-mono bo-muted bo-ellipsis">{$row['line'] ?? '—'}</span>
+				<div class="bo-cards-foot">
+					<button n:if="$canReorder" type="button" class="bo-grip" data-bo-grip aria-label="Přesunout {$row['title'] ?? $i + 1} (šipky nahoru a dolů)" title="Přetáhnout">{$I::get('grip', 16)}</button>
+					<form n:if="$row['switchUrl']" method="post" action="{$row['switchUrl']}">
+						<input type="hidden" name="value" value="{$row['hidden'] ? 0 : 1}">
+						<label class="bo-cards-switch"><input type="checkbox" role="switch" class="bo-switch" n:attr="checked: !$row['hidden']" title="{$texts['switch']}" data-bo-autosubmit> {$texts['switchShort']}</label>
+					</form>
+					<span class="bo-grow"></span>
+					<a class="bo-btn bo-btn-ghost bo-btn-sm" href="{$row['editHref']}">{$I::get('edit', 14)} {$canEdit ? 'Upravit' : 'Zobrazit'}</a>
+				</div>
+			</div>
+		</article>
+		<a n:if="$addHref" class="bo-cards-add" href="{$addHref}">{$I::get('plus', 26)} {$texts['add']} <span n:if="$texts['addText']" class="bo-muted">{$texts['addText']}</span></a>
+		<div n:if="!$rows && !$addHref" class="bo-rowlist-empty">{$texts['empty']}</div>
+	</div>
+</div>
+{else}
 <div n:class="$preview ? bo-split">
 	<section n:class="bo-card, $preview ? bo-split-main" aria-label="{$texts['list']}" style="overflow: hidden">
 		<div class="bo-rowlist-hint">
@@ -99,13 +138,13 @@
 
 	<aside n:if="$preview" class="bo-split-side bo-sticky" aria-label="{$preview['title']}">
 		<section class="bo-card">
-			<div class="bo-card-head"><h2>{$preview['title']}</h2><span n:if="$preview['subtitle']" class="bo-muted">{$preview['subtitle']}</span></div>
+			<div class="bo-card-head"><h2 class="bo-card-label">{$preview['title']}</h2><span n:if="$preview['subtitle']" class="bo-muted">{$preview['subtitle']}</span></div>
 			<div class="bo-preview">
 				<div class="bo-preview-box">
 					<div n:if="$preview['heading']" class="bo-preview-title">{$preview['heading']}</div>
 					<div class="bo-preview-grid">
 						<div n:foreach="$preview['tiles'] as $row" class="bo-preview-tile">
-							<span class="bo-rowlist-thumb">{if $row['image']}<img src="{$row['image']}" alt="">{else}{$I::get($row['icon'], 16)}{/if}</span>
+							{if $row['image']}<img class="bo-preview-img" src="{$row['image']}" alt="">{else}<span class="bo-preview-icon">{$I::get($row['icon'], 20)}</span>{/if}
 							<span>{$row['title']}</span>
 						</div>
 					</div>
@@ -116,3 +155,4 @@
 		</section>
 	</aside>
 </div>
+{/if}

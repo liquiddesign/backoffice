@@ -577,10 +577,10 @@ final class ResourcePresenter extends BackofficePresenter
 	}
 
 	/**
-	 * Tlačítka hlavičky seznamu: „Nový záznam“, když na něj má uživatel právo.
+	 * Tlačítka hlavičky seznamu: „Nový záznam“ (nebo $newLabel), když na něj má uživatel právo.
 	 * @return list<\Nette\Utils\Html>
 	 */
-	public function defaultButtons(): array
+	public function defaultButtons(?string $newLabel = null): array
 	{
 		$list = $this->getDefinition()->buildList();
 		$buttons = [];
@@ -606,7 +606,7 @@ final class ResourcePresenter extends BackofficePresenter
 		}
 
 		if ($this->isAllowedAction('new')) {
-			$buttons[] = $this->button('Nový: ' . $this->getDefinition()->getMeta()->getItemTitle(), 'new', icon: 'file');
+			$buttons[] = $this->button($newLabel ?? 'Nový: ' . $this->getDefinition()->getMeta()->getItemTitle(), 'new', icon: $newLabel !== null ? 'plus' : 'file');
 		}
 
 		return $buttons;

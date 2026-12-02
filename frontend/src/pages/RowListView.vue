@@ -22,6 +22,7 @@ const props = defineProps({
 	reorderUrl: { type: String, default: null },
 	addHref: { type: String, default: null },
 	closeHref: { type: String, required: true },
+	layout: { type: String, default: 'rows' },
 	wideImage: Boolean,
 	numbered: Boolean,
 	texts: { type: Object, required: true },
@@ -77,7 +78,9 @@ function onDragOver(event, id) {
 
 	const rect = event.currentTarget.getBoundingClientRect();
 	const list = order.value.filter((item) => item !== dragging.value);
-	const index = list.indexOf(id) + (event.clientY > rect.top + rect.height / 2 ? 1 : 0);
+	// Karty v mřížce: rozhoduje vodorovná poloha, řádky: svislá.
+	const after = props.layout === 'cards' ? event.clientX > rect.left + rect.width / 2 : event.clientY > rect.top + rect.height / 2;
+	const index = list.indexOf(id) + (after ? 1 : 0);
 	list.splice(index, 0, dragging.value);
 	order.value = list;
 }
@@ -102,10 +105,55 @@ function toggle(row, shown) {
 }
 
 const rowLabel = (row, index) => row.title ?? String(index + 1);
+const cards = props.layout === 'cards';
 </script>
 
 <template>
-	<div :class="{ 'bo-split': preview }">
+	<div v-if="cards" class="bo-stack">
+		<div class="bo-cards-hint" role="status">
+			<Icon name="info" :size="18" />
+			<span class="bo-grow">{{ hint }}</span>
+			<span v-if="hintReorder" class="bo-muted"><Icon name="grip" :size="14" /> {{ hintReorder }}</span>
+			<span v-if="count" class="bo-muted">{{ count }}</span>
+		</div>
+		<div :class="['bo-cards', { 'is-saving': saving }]" :aria-label="texts.list">
+			<article v-for="(row, index) in orderedRows" :id="'row-' + row.id" :key="row.id"
+				:class="['bo-cards-item', { 'is-muted': !row.shown, 'is-dragging': dragging === row.id }]"
+				:draggable="draggable === row.id" @dragstart="onDragStart($event, row.id)" @dragover.prevent="onDragOver($event, row.id)" @dragend="onDragEnd">
+				<div class="bo-cards-media">
+					<img v-if="row.image" :src="row.image" alt="" loading="lazy">
+					<span v-if="numbered" class="bo-cards-num">{{ index + 1 }}</span>
+					<strong class="bo-cards-title">{{ row.title ?? texts.untitled }}</strong>
+				</div>
+				<div class="bo-cards-body">
+					<span v-if="row.pills.length || row.hidden" class="bo-pills">
+						<span v-for="pill in row.pills" :key="pill.text" :class="['bo-pill', 'bo-pill-' + pill.tone]" :title="pill.title">{{ pill.text }}</span>
+						<span v-if="row.hidden" class="bo-pill bo-pill-mute">{{ texts.hidden }}</span>
+					</span>
+					<span class="bo-mono bo-muted bo-ellipsis">{{ row.line ?? '—' }}</span>
+					<div class="bo-cards-foot">
+						<button v-if="canReorder" type="button" class="bo-grip" :aria-label="'Přesunout ' + rowLabel(row, index) + ' (šipky)'" title="Přetáhnout"
+							@pointerdown="draggable = row.id" @keydown.up.prevent="move(row.id, -1, $event)" @keydown.left.prevent="move(row.id, -1, $event)"
+							@keydown.down.prevent="move(row.id, 1, $event)" @keydown.right.prevent="move(row.id, 1, $event)"><Icon name="grip" :size="16" /></button>
+						<label v-if="row.switchUrl" class="bo-cards-switch">
+							<input type="checkbox" role="switch" class="bo-switch" :checked="!row.hidden" :title="texts.switch" @change="toggle(row, $event.target.checked)">
+							{{ texts.switchShort }}
+						</label>
+						<span class="bo-grow"></span>
+						<a class="bo-btn bo-btn-ghost bo-btn-sm" :href="row.editHref"><Icon name="edit" :size="14" /> {{ canEdit ? 'Upravit' : 'Zobrazit' }}</a>
+					</div>
+				</div>
+			</article>
+			<a v-if="addHref" class="bo-cards-add" :href="addHref">
+				<Icon name="plus" :size="26" />
+				{{ texts.add }}
+				<span v-if="texts.addText" class="bo-muted">{{ texts.addText }}</span>
+			</a>
+			<div v-if="!rows.length && !addHref" class="bo-rowlist-empty">{{ texts.empty }}</div>
+		</div>
+	</div>
+
+	<div v-else :class="{ 'bo-split': preview }">
 		<section :class="['bo-card', { 'bo-split-main': preview }]" :aria-label="texts.list" style="overflow: hidden">
 			<div class="bo-rowlist-hint">
 				<Icon :name="canReorder ? 'grip' : 'info'" :size="14" />
@@ -188,13 +236,14 @@ const rowLabel = (row, index) => row.title ?? String(index + 1);
 
 		<aside v-if="preview" class="bo-split-side bo-sticky" :aria-label="preview.title">
 			<section class="bo-card">
-				<div class="bo-card-head"><h2>{{ preview.title }}</h2><span v-if="preview.subtitle" class="bo-muted">{{ preview.subtitle }}</span></div>
+				<div class="bo-card-head"><h2 class="bo-card-label">{{ preview.title }}</h2><span v-if="preview.subtitle" class="bo-muted">{{ preview.subtitle }}</span></div>
 				<div class="bo-preview">
 					<div class="bo-preview-box">
 						<div v-if="preview.heading" class="bo-preview-title">{{ preview.heading }}</div>
 						<div class="bo-preview-grid">
 							<div v-for="tile in preview.tiles" :key="tile.id" class="bo-preview-tile">
-								<span class="bo-rowlist-thumb"><img v-if="tile.image" :src="tile.image" alt=""><Icon v-else :name="tile.icon" :size="16" /></span>
+								<img v-if="tile.image" class="bo-preview-img" :src="tile.image" alt="">
+								<Icon v-else class="bo-preview-icon" :name="tile.icon" :size="20" />
 								<span>{{ tile.title }}</span>
 							</div>
 						</div>
