@@ -119,7 +119,8 @@ document.addEventListener('click', (event) => {
 	}
 
 	event.preventDefault();
-	visit(url.href);
+	// data-bo-keep-scroll: přechod uvnitř obrazovky (rozbalení řádku, přepnutí roku) — zůstat na místě.
+	visit(url.href, { keepScroll: link.hasAttribute('data-bo-keep-scroll') });
 });
 
 // Formuláře: GET (filtr) = přechod na adresu s parametry, POST = odeslání bez znovunačtení.

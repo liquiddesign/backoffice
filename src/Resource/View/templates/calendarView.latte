@@ -1,0 +1,97 @@
+{* Kalendářní pohled (Backoffice\Resource\View\CalendarView) — Latte varianta na dobu přechodu do Vue. *}
+{varType int $year}
+{varType array $rows}
+{varType array $proposed}
+{varType array $texts}
+{varType string $dateColumn}
+{varType string|null $picked}
+{varType bool $canDelete}
+{varType bool $canEdit}
+{varType Nette\Application\UI\Form|null $newForm}
+{varType Nette\Application\UI\Form|null $editForm}
+{var $I = Backoffice\Shell\Icons::class}
+<div class="bo-split">
+	<section class="bo-card bo-split-main" aria-label="Kalendář">
+		<div class="bo-card-head">
+			<h2 class="bo-cal-title">{$texts['title']}</h2>
+			<div class="bo-stepper" role="group" aria-label="Rok">
+				<a href="{$prevLink}" aria-label="Předchozí rok">‹</a>
+				<strong>{$year}</strong>
+				<a href="{$nextLink}" aria-label="Další rok">›</a>
+			</div>
+			<span class="bo-legend">
+				<span><span class="bo-legend-swatch" style="background: var(--adm-primary)"></span>{$texts['marked']}</span>
+				<span n:if="$newForm"><span class="bo-legend-swatch" style="background: rgba(80, 3, 127, .22)"></span>{$texts['picked']}</span>
+				<span><span class="bo-legend-swatch" style="background: #f2f4f7"></span>{$texts['weekend']}</span>
+			</span>
+		</div>
+
+		{if $proposed}
+			{* Prázdný rok: napřed jen zpráva s tlačítkem, návrh svátků se v kalendáři ukáže až po kliknutí. *}
+			<div class="bo-cal-strip" role="status" data-bo-proposal-quiet>
+				<span>{$texts['empty']}</span>
+				<button type="button" class="bo-btn bo-btn-primary bo-btn-sm" data-bo-proposal-show>{$texts['propose']}</button>
+			</div>
+			<div class="bo-cal-strip" role="status" data-bo-proposal-strip hidden>
+				<span>{$texts['proposal']}</span>
+				<form method="post" action="{link prefill!}" data-bo-proposal-form>
+					<button type="submit" class="bo-btn bo-btn-primary bo-btn-sm">{$texts['confirm']} (<span data-bo-proposal-count>{count($proposed)}</span>)</button>
+				</form>
+				<button type="button" class="bo-btn bo-btn-ghost bo-btn-sm" data-bo-proposal-hide>{$texts['cancel']}</button>
+			</div>
+		{elseif !$rows}
+			<div class="bo-cal-strip is-muted" role="status">
+				<span>{$texts['empty']}</span>
+			</div>
+		{/if}
+
+		{include $calendarTemplate, calendar: $calendar, pickTarget: $newForm ? $newForm[$dateColumn]->getHtmlId() : null}
+		<p n:if="$newForm && $texts['hint']" class="bo-cal-hint">{$texts['hint']}</p>
+	</section>
+
+	<div class="bo-split-side">
+		<section n:if="$newForm" n:class="bo-card, $picked ? is-picked" aria-label="{$texts['addTitle']}" data-bo-pick-card>
+			<div class="bo-card-head"><h2>{$texts['addTitle']}</h2></div>
+			<div class="bo-card-body">
+				<form n:name="$newForm" class="bo-form-stack" novalidate>
+					<div n:foreach="$form->getOwnErrors() as $error" class="bo-flash bo-flash-error" role="alert"><span>{$error}</span></div>
+					{include $fieldsTemplate, form: $form, fields: $fields, mutations: $mutations}
+					<div class="bo-rows-edit-actions">
+						<button n:name="save" class="bo-btn bo-btn-primary">{$texts['add']}</button>
+						<button type="button" class="bo-btn bo-btn-ghost" data-bo-pick-reset n:attr="hidden: !$picked">{$texts['reset']}</button>
+					</div>
+				</form>
+			</div>
+		</section>
+
+		<section class="bo-card" aria-label="Seznam dnů">
+			<div class="bo-card-head"><h2>{$texts['list']}</h2><span class="bo-pill">{count($rows)}</span></div>
+			<div class="bo-rows">
+				{foreach $rows as $row}
+					<div id="cal-{$row['id']}" n:class="bo-rows-item, $row['past'] && !$row['open'] ? is-past, $row['open'] ? is-open">
+						<span class="bo-mono" style="flex: none; min-width: 84px; white-space: nowrap">{$row['date']}</span>
+						<span class="bo-muted" style="width: 22px; font-size: 12px">{$row['weekday']}</span>
+						<span class="bo-grow">{$row['title']}</span>
+						<span n:if="$row['next']" class="bo-pill bo-pill-brand">nejbližší</span>
+						<a n:if="$canEdit" n:class="bo-btn, bo-btn-ghost, bo-btn-icon, $row['open'] ? is-active" href="{$row['toggleLink']}"
+							aria-expanded="{$row['open'] ? 'true' : 'false'}" aria-label="{$row['open'] ? 'Zavřít úpravu' : 'Upravit'} {$row['title']}" title="{$row['open'] ? 'Zavřít' : 'Upravit'}">{$I::get('edit', 15)}</a>
+						<form n:if="$canDelete" method="post" action="{plink delete! id => $row['id']}" class="bo-rows-action">
+							<button type="submit" class="bo-btn bo-btn-ghost bo-btn-icon is-danger" aria-label="Smazat {$row['title']}" title="Smazat">{$I::get('trash', 15)}</button>
+						</form>
+					</div>
+					<div n:if="$row['open'] && $editForm" class="bo-rows-edit">
+						<form n:name="$editForm" class="bo-form-stack" novalidate>
+							<div n:foreach="$form->getOwnErrors() as $error" class="bo-flash bo-flash-error" role="alert"><span>{$error}</span></div>
+							{include $fieldsTemplate, form: $form, fields: $fields, mutations: $mutations}
+							<div class="bo-rows-edit-actions">
+								<button n:name="save" class="bo-btn bo-btn-primary bo-btn-sm">Uložit</button>
+								<a href="{$closeLink}" class="bo-btn bo-btn-ghost bo-btn-sm">Zrušit</a>
+							</div>
+						</form>
+					</div>
+				{/foreach}
+				<div n:if="!$rows" class="bo-empty">Žádné záznamy</div>
+			</div>
+		</section>
+	</div>
+</div>

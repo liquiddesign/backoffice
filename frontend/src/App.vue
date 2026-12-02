@@ -4,9 +4,10 @@ import { app } from './router.js';
 import Shell from './components/Shell.vue';
 import ResourceList from './pages/ResourceList.vue';
 import ResourceForm from './pages/ResourceForm.vue';
+import CalendarView from './pages/CalendarView.vue';
 
 // Stránky podle jména komponenty, které posílá server (sendPage).
-const pages = { ResourceList, ResourceForm };
+const pages = { ResourceList, ResourceForm, CalendarView };
 const page = computed(() => app.page);
 const component = computed(() => pages[page.value.component] ?? null);
 

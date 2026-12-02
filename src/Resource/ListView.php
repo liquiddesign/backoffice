@@ -134,6 +134,23 @@ abstract class ListView extends Control
 	}
 
 	/**
+	 * Vue komponenta, která obrazovku kreslí (s backoffice: vue:), nebo null = jen Latte render().
+	 */
+	public function pageComponent(): ?string
+	{
+		return null;
+	}
+
+	/**
+	 * Data pro Vue komponentu pageComponent().
+	 * @return array<string, mixed>
+	 */
+	public function pageProps(): array
+	{
+		return [];
+	}
+
+	/**
 	 * Záznam, který obrazovka ukazuje rozbalený k úpravě (id, EDIT_NEW), nebo null.
 	 * Presenter pak formulář „form“ naváže na tento záznam a uloží ho stejně jako stránka záznamu.
 	 */

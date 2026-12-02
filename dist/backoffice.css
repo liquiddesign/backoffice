@@ -525,7 +525,8 @@ button.bo-cal-day:hover, a.bo-cal-day:hover { outline: 1px solid #b9a3cc; }
 .bo-cal-day.is-proposed.is-off { background: transparent; color: var(--adm-text); font-weight: 400; outline: 0; }
 .bo-cal-day.is-proposed.is-off.is-picked { background: rgba(80, 3, 127, .22); color: var(--adm-primary); font-weight: 700; }
 /* Formulář, do kterého kalendář zapsal datum (data-bo-pick-card). */
-[data-bo-pick-card].is-picked { box-shadow: 0 0 0 2px rgba(80, 3, 127, .35); transition: box-shadow .2s; }
+[data-bo-pick-card].is-picked, .bo-card.is-picked { box-shadow: 0 0 0 2px rgba(80, 3, 127, .35); transition: box-shadow .2s; }
+.bo-body .bo-pick-fields .bo-input { border-color: #a98bc4; background: #fcfaff; }
 .bo-body .bo-input.is-picked { border-color: #a98bc4; background: #fcfaff; }
 
 /* Řádkový seznam v kartě (seznam dnů vedle kalendáře) */

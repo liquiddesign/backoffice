@@ -101,7 +101,15 @@ final class ResourcePresenter extends BackofficePresenter
 		}
 
 		if ($this->hasListView()) {
-			$this->buttons = $this->getListView()->headerButtons();
+			$view = $this->getListView();
+			$this->buttons = $view->headerButtons();
+
+			if ($this->registry->isVue($this->resource) && $view->pageComponent() !== null && FormProps::supports($this->getDefinition()->buildForm())) {
+				$this->sendPage($view->pageComponent(), $view->pageProps());
+
+				return;
+			}
+
 			$this->template->setFile(__DIR__ . '/../Resource/templates/view.latte');
 
 			return;
@@ -119,8 +127,8 @@ final class ResourcePresenter extends BackofficePresenter
 	}
 
 	/**
-	 * Agendu kreslí Vue (backoffice: vue:) a Vue umí všechna její pole. Vlastní obrazovky a stránky
-	 * nastavení zatím zůstávají v Latte.
+	 * Agendu kreslí Vue (backoffice: vue:) a Vue umí všechna její pole. Stránky nastavení zatím
+	 * zůstávají v Latte; vlastní obrazovka seznamu jde do Vue, jen když má pageComponent().
 	 */
 	public function isVueAgenda(): bool
 	{
@@ -128,7 +136,6 @@ final class ResourcePresenter extends BackofficePresenter
 
 		return $this->registry->isVue($this->resource)
 			&& !$definition->getMeta()->isSettings()
-			&& !$this->hasListView()
 			&& FormProps::supports($definition->buildForm());
 	}
 
