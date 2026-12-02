@@ -26,6 +26,7 @@ final class SignInView
 	public function __construct(
 		public readonly ShellConfig $config,
 		public readonly string $cssHref,
+		public readonly string $markHref,
 		public readonly ?Form $form,
 		public readonly string $step = self::STEP_PASSWORD,
 		public readonly array $errors = [],

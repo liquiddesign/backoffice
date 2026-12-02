@@ -18,24 +18,39 @@
 </head>
 <body n:class="bo-body, bo-signin-body, $envLabel ? 'bo-env-' . $config->environmentName()">
 <div class="bo-signin">
+	{* Levý panel patří Liquid Admin (balík), vpravo je projekt a jeho přihlášení. *}
 	<aside class="bo-signin-panel">
-		<span n:if="$logo" class="bo-signin-watermark" aria-hidden="true">{$logo|noescape}</span>
+		<img src="{$signIn->markHref}" class="bo-signin-watermark" alt="" aria-hidden="true">
 		<div class="bo-signin-brand">
-			<span n:if="$logo" class="bo-signin-logo">{$logo|noescape}</span>
-			<span>{$config->subtitle ?? $config->title}</span>
+			<img src="{$signIn->markHref}" class="bo-signin-mark" width="48" height="48" alt="">
+			<span class="bo-signin-brand-text">
+				<strong>Liquid Admin</strong>
+				<span>Administrace od Liquid Design</span>
+			</span>
 		</div>
 		<div class="bo-signin-claim">
-			<h2>{$config->signIn->headline ?? $config->title}</h2>
-			<p n:if="$config->signIn->text">{$config->signIn->text}</p>
+			<h2>Obsah, data a nastavení vašeho webu na jednom místě</h2>
+			<p>Pomoc s administrací vám dá tým Liquid Design.</p>
 		</div>
 		<div class="bo-signin-foot">
-			<span n:if="$envLabel" class="bo-signin-env"><span class="bo-signin-env-dot"></span>{$envLabel}{if $envHost} · {$envHost}{/if}</span>
-			<span n:if="$config->signIn->footer">{$config->signIn->footer}</span>
+			<strong>Liquid Design s.r.o.</strong>
+			<span aria-hidden="true">·</span>
+			<a href="https://www.lqd.cz" target="_blank" rel="noopener">lqd.cz</a>
+			<span aria-hidden="true">·</span>
+			<span>© {date('Y')}</span>
 		</div>
 	</aside>
 
 	<main class="bo-signin-main">
+		<div class="bo-signin-center">
 		<div class="bo-signin-box">
+			<div class="bo-signin-project">
+				<span n:if="$logo" class="bo-signin-project-logo">{$logo|noescape}</span>
+				<span class="bo-signin-project-text">
+					<strong>{$config->subtitle ?? $config->title}</strong>
+					<span n:if="$config->signIn->headline">{$config->signIn->headline}</span>
+				</span>
+			</div>
 			<div class="bo-signin-head">
 				<h1>{if $signIn->isCodeStep()}Ověření ve dvou krocích{else}Přihlášení{/if}</h1>
 				<span n:if="$envLabel" class="bo-pill bo-env-pill bo-signin-head-env" title="{$envLabel}{if $envHost} · {$envHost}{/if}"><span class="bo-env-dot"></span><span class="bo-signin-head-env-text">{$envLabel}{if $envHost && !$signIn->isCodeStep()} · {$envHost}{/if}</span></span>
@@ -88,6 +103,8 @@
 				{/form}
 			{/if}
 		</div>
+		</div>
+		<p n:if="$config->signIn->help" class="bo-signin-help">{$config->signIn->help}</p>
 	</main>
 </div>
 <script n:attr="nonce: $nonce">

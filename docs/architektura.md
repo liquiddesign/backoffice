@@ -85,12 +85,14 @@ Nové tabulky jen s prefixem `adm_`, migrace v balíku, projekt je pouští stá
   (playground). Projekt se starým adminem zaregistruje `Backoffice\Bridge\LegacyAdminAccessChecker`
   — ten se ptá `Admin\Administrator::isAllowed`, takže platí tytéž účty, role, `admin_permission`
   a Google 2FA jako dnes.
-- **Přihlašovací stránka** `Shell/templates/signIn.latte` (`ShellContext::SIGN_IN`): vlevo panel v barvě
-  značky (znak, nadpis, text, štítek prostředí s hostem), vpravo formulář; krok s heslem, krok s kódem
-  2FA, hlášky a zablokování po neúspěšných pokusech. Balík dodává jen vzhled: presenter projektu
-  nastaví šablonu a předá `ShellContext::createSignInView($presenter, $form, step, blockedMinutes,
-  backHref)`; ověření hesla a kódu i počítání pokusů zůstává na projektu. Texty a znak v
-  `backoffice: signIn:` (`logo` = SVG s `fill="currentColor"`, `headline`, `text`, `footer`, `favicon`).
+- **Přihlašovací stránka** `Shell/templates/signIn.latte` (`ShellContext::SIGN_IN`): vlevo tmavý panel
+  Liquid Admin (znak `dist/liquid-admin.png`, „Liquid Design s.r.o. · lqd.cz · ©“), vpravo přihlášení
+  projektu — jeho znak a název, štítek prostředí na řádku s nadpisem, krok s heslem a s kódem 2FA,
+  hlášky a zablokování po neúspěšných pokusech. Na telefonu je přihlášení nahoře a panel pod ním.
+  Balík dodává jen vzhled: presenter projektu nastaví šablonu a předá
+  `ShellContext::createSignInView($presenter, $form, step, blockedMinutes, backHref)`; ověření hesla
+  a kódu i počítání pokusů zůstává na projektu. Projekt v `backoffice: signIn:` (`logo` = SVG
+  s `fill="currentColor"`, `headline`, `help`, `favicon`).
 
 ### Most pro staré presentery (hotovo v 0.x)
 

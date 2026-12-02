@@ -64,6 +64,7 @@ final class ShellContext
 		return new SignInView(
 			config: $this->config,
 			cssHref: $this->assetHref($presenter, 'backoffice.css'),
+			markHref: $this->assetHref($presenter, 'liquid-admin.png'),
 			form: $form,
 			step: $step,
 			errors: $errors,

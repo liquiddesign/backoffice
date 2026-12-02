@@ -7,14 +7,15 @@ namespace Backoffice\Shell;
 use Nette\Utils\Strings;
 
 /**
- * Texty a znak přihlašovací stránky (`backoffice: signIn:`).
+ * Projekt na přihlašovací stránce (`backoffice: signIn:`). Levý panel patří Liquid Admin a je
+ * v balíku; vpravo nad formulářem je projekt: znak, název (`subtitle` ze shellu, jinak `title`)
+ * a řádek pod ním.
  *
  * ```neon
  * signIn:
- *     logo: %appDir%/Admin/templates/logo.svg # SVG s fill="currentColor"; na panelu je bílé
+ *     logo: %appDir%/Admin/templates/logo.svg # SVG s fill="currentColor" (kreslí se barvou značky)
  *     headline: Administrace webu pse.cz
- *     text: Novinky, emise, stránky a dokumenty na jednom místě.
- *     footer: '© Burza cenných papírů Praha, a.s.'
+ *     help: Nemůžete se přihlásit? Obraťte se na správce administrace v PSE.
  *     favicon: /public/images/favicon/favicon-32x32.png
  * ```
  */
@@ -23,8 +24,7 @@ final class SignInConfig
 	public function __construct(
 		public readonly ?string $logo = null,
 		public readonly ?string $headline = null,
-		public readonly ?string $text = null,
-		public readonly ?string $footer = null,
+		public readonly ?string $help = null,
 		public readonly ?string $favicon = null,
 	) {
 	}

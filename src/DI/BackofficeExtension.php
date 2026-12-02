@@ -98,8 +98,7 @@ final class BackofficeExtension extends CompilerExtension
 			'signIn' => Expect::structure([
 				'logo' => Expect::string()->nullable(),
 				'headline' => Expect::string()->nullable(),
-				'text' => Expect::string()->nullable(),
-				'footer' => Expect::string()->nullable(),
+				'help' => Expect::string()->nullable(),
 				'favicon' => Expect::string()->nullable(),
 			]),
 		]);
