@@ -386,9 +386,11 @@ Komponenty pro obrazovky: `Backoffice\Resource\View\YearCalendar` (roční kalen
 `bo-form-stack`. Kalendář umí:
 
 - klik na volný den zapíše datum do pole `pickTarget`, den zvýrazní a zvýrazní i kartu formuláře
-  s `data-bo-pick-card` a její pole; `$picked` = den vybraný předem (po přepnutí roku);
+  s `data-bo-pick-card` a její pole; druhý klik na týž den nebo tlačítko `data-bo-pick-reset` výběr
+  zruší (pole se vyprázdní); `$picked` = den vybraný předem (po přepnutí roku);
 - `$yearUrl` s místy `__YEAR__` a `__DATE__`: datum z jiného roku zadané do pole přepne kalendář;
-- `$proposed` (datum → popisek): návrh dnů čárkovaně, klik den vyřadí a vrátí. Potvrzení je formulář
+- `$proposed` (datum → popisek): návrh dnů; na začátku schovaný (dny jako volné), `data-bo-proposal-show`
+  ho ukáže čárkovaně, klik den vyřadí a vrátí. Potvrzení je formulář
   `data-bo-proposal-form` (dostane `excluded[]`), počet v `data-bo-proposal-count`, proužky
   `bo-cal-strip` s `data-bo-proposal-strip` / `data-bo-proposal-quiet` a tlačítka
   `data-bo-proposal-hide` / `data-bo-proposal-show` (schovaný návrh = běžné volné dny);

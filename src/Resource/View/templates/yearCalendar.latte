@@ -16,8 +16,9 @@
 				{elseif $day['marked']}
 					<span n:class="bo-cal-day, is-marked, $day['today'] ? is-today" title="{$label}">{$day['day']}</span>
 				{elseif $day['proposed'] !== null}
-					<button type="button" n:class="bo-cal-day, is-proposed, $day['today'] ? is-today" title="{$label} (navrženo — kliknutím vyřadíte)" aria-pressed="true"
-						data-bo-proposal="{$day['date']}">{$day['day']}</button>
+					{* Návrh je na začátku schovaný (is-off, den se chová jako volný); zapne ho data-bo-proposal-show. *}
+					<button type="button" n:class="bo-cal-day, is-proposed, is-off, $day['today'] ? is-today, $day['date'] === $calendar->picked ? is-picked" title="{$label}"
+						data-bo-proposal="{$day['date']}" n:attr="data-bo-pick: $pickTarget ? $day['date'], data-bo-pick-target: $pickTarget">{$day['day']}</button>
 				{elseif $pickTarget}
 					<button type="button" n:class="bo-cal-day, $day['weekend'] ? is-weekend, $day['today'] ? is-today, $day['date'] === $calendar->picked ? is-picked" title="{$label}" aria-label="{$label}"
 						data-bo-pick="{$day['date']}" data-bo-pick-target="{$pickTarget}" n:attr="data-bo-weekend: $day['weekend']">{$day['day']}</button>

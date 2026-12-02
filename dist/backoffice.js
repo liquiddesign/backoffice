@@ -84,7 +84,46 @@
 
 	// Kalendář: klik na volný den zapíše datum do pole (data-bo-pick-target = id pole).
 	// Pole může mít data-bo-weekend-warning — text, který se ukáže u víkendového dne.
+	// Druhý klik na týž den nebo tlačítko data-bo-pick-reset (v kartě data-bo-pick-card) výběr zruší.
+	function pickReset(input) {
+		document.querySelectorAll('.bo-cal-day.is-picked').forEach(function (el) {
+			el.classList.remove('is-picked');
+		});
+
+		var card = input ? input.closest('[data-bo-pick-card]') : document.querySelector('[data-bo-pick-card]');
+
+		if (card) {
+			card.classList.remove('is-picked');
+			card.querySelectorAll('.bo-input.is-picked').forEach(function (el) {
+				el.classList.remove('is-picked');
+			});
+			card.querySelectorAll('[data-bo-pick-reset]').forEach(function (el) {
+				el.hidden = true;
+			});
+		}
+
+		if (input) {
+			input.value = '';
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+
+			var warn = document.getElementById(input.id + '-warn');
+
+			if (warn) {
+				warn.textContent = '';
+			}
+		}
+	}
+
 	document.addEventListener('click', function (event) {
+		var reset = event.target.closest('[data-bo-pick-reset]');
+
+		if (reset) {
+			var cal = document.querySelector('[data-bo-cal-target]');
+			pickReset(cal ? document.getElementById(cal.dataset.boCalTarget) : null);
+
+			return;
+		}
+
 		var day = event.target.closest('[data-bo-pick]');
 
 		if (!day) {
@@ -94,6 +133,12 @@
 		var input = document.getElementById(day.dataset.boPickTarget);
 
 		if (!input) {
+			return;
+		}
+
+		if (day.classList.contains('is-picked')) {
+			pickReset(input);
+
 			return;
 		}
 
@@ -119,6 +164,9 @@
 			card.classList.add('is-picked');
 			card.querySelectorAll('.bo-input').forEach(function (el) {
 				el.classList.add('is-picked');
+			});
+			card.querySelectorAll('[data-bo-pick-reset]').forEach(function (el) {
+				el.hidden = false;
 			});
 		}
 

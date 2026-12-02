@@ -826,13 +826,15 @@ button.bo-cal-day:hover, a.bo-cal-day:hover { outline: 1px solid #b9a3cc; }
 .bo-cal-strip > span { flex: 1; min-width: 260px; }
 .bo-cal-strip form { display: contents; }
 .bo-cal-strip[hidden] { display: none; }
-.bo-cal-strip.is-quiet { background: var(--adm-surface-2); border-bottom-color: var(--adm-line-soft); color: var(--adm-muted); font-size: 13px; padding: 8px 18px; }
+.bo-cal-strip.is-muted { background: var(--adm-surface-2); border-bottom-color: var(--adm-line-soft); color: var(--adm-muted); font-size: 13px; padding: 8px 18px; }
 .bo-cal-hint { padding: 0 18px 14px; font-size: 12.5px; color: var(--adm-muted); }
 /* Řádek seznamu s akcemi a úpravou rozbalenou pod ním (např. Neobchodní dny). */
 .bo-rows-item.is-open { border-bottom: 0; }
 .bo-rows-action { margin: 0; display: inline-flex; }
 .bo-body .bo-btn-icon.is-active { background: var(--adm-primary-soft); color: var(--adm-primary); }
+.bo-body .bo-btn-icon.is-danger { color: var(--adm-danger); }
 .bo-body .bo-btn-icon.is-danger:hover { background: var(--adm-danger-soft); color: var(--adm-danger); }
 .bo-rows-edit { margin: 2px 0 12px; padding: 12px; border: 1px solid #e6dcef; border-radius: var(--adm-radius); background: #faf8fc; }
 .bo-rows-edit .bo-field { margin-bottom: 10px; }
 .bo-rows-edit-actions { display: flex; gap: 8px; }
+.bo-body .bo-btn[hidden] { display: none; }
