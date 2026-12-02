@@ -23,6 +23,9 @@ const props = defineProps({
 });
 
 const selected = ref([]);
+// Upravené hodnoty buněk podle jména pole (row[id][sloupec]). Bez nich by překreslení tabulky
+// vrátilo do polí původní hodnoty ze serveru.
+const edits = reactive({});
 
 // Pořadí přetažením (canReorder): řádky se přeskládají a pole pořadí dostanou hodnoty, které
 // řádky na stránce už měly (jako v Latte seznamu) — ostatní stránky se tím nerozhodí.
@@ -32,7 +35,6 @@ const orderedRows = computed(() => order.value.map((id) => rowsById[id]));
 const priorityIndex = props.columns.findIndex((column) => column.type === 'priority');
 const priorities = priorityIndex < 0 ? [] : props.rows.map((row) => parseInt(row.cells[priorityIndex].value, 10) || 0).sort((a, b) => a - b);
 const uniquePriorities = priorities.every((value, index) => index === 0 || value !== priorities[index - 1]);
-const priorityValues = reactive({});
 const draggable = ref(null);
 const dragging = ref(null);
 
@@ -41,8 +43,8 @@ function renumber() {
 		const cell = rowsById[id].cells[priorityIndex];
 		const value = String(uniquePriorities ? priorities[index] : priorities[0] + index);
 
-		if ((priorityValues[id] ?? cell.value) !== value) {
-			priorityValues[id] = value;
+		if ((edits[cell.name] ?? cell.value) !== value) {
+			edits[cell.name] = value;
 			changed.add(cell.name);
 		}
 	});
@@ -81,6 +83,7 @@ function onDragEnd() {
 }
 const changed = reactive(new Set());
 const filterForm = ref(null);
+const query = ref(props.search ? props.search.value : '');
 const perPageForm = ref(null);
 
 const allSelected = computed(() => props.rows.length > 0 && selected.value.length === props.rows.length);
@@ -99,7 +102,8 @@ function toggleAll(event) {
 	selected.value = event.target.checked ? props.rows.map((row) => row.id) : [];
 }
 
-function markChanged(name) {
+function edit(name, value) {
+	edits[name] = value;
 	changed.add(name);
 }
 
@@ -120,7 +124,7 @@ function submitPerPage() {
 				<label class="bo-filter-label" for="bo-list-q">Hledat</label>
 				<div class="bo-search-input">
 					<Icon name="search" :size="16" />
-					<input id="bo-list-q" class="bo-input" type="search" :name="search.name" :value="search.value" :placeholder="search.placeholder">
+					<input id="bo-list-q" class="bo-input" type="search" :name="search.name" v-model="query" :placeholder="search.placeholder">
 				</div>
 			</div>
 			<div v-for="filter in filters" :key="filter.name" class="bo-filter-item">
@@ -189,14 +193,14 @@ function submitPerPage() {
 								<template v-else-if="cell.kind === 'checkbox'">
 									<template v-if="cell.name">
 										<input type="hidden" :name="cell.name" value="0">
-										<input type="checkbox" role="switch" class="bo-switch" :name="cell.name" value="1" :checked="cell.checked" :aria-label="columns[index].label" @change="markChanged(cell.name)">
+										<input type="checkbox" role="switch" class="bo-switch" :name="cell.name" value="1" :checked="edits[cell.name] ?? cell.checked" :aria-label="columns[index].label" @change="edit(cell.name, $event.target.checked)">
 									</template>
 									<template v-else-if="cell.checked"><Icon name="check" :size="16" /><span class="bo-sr-only">ano</span></template>
 									<span v-else class="bo-muted">—</span>
 								</template>
 								<input v-else-if="cell.kind === 'input'" :type="cell.input" :step="cell.input === 'number' ? 1 : null"
-									:class="['bo-input', 'bo-cell-input', { 'bo-cell-number': cell.input === 'number' }]" :name="cell.name" :value="cell.priority ? (priorityValues[row.id] ?? cell.value) : cell.value"
-									:aria-label="columns[index].label" @input="markChanged(cell.name)">
+									:class="['bo-input', 'bo-cell-input', { 'bo-cell-number': cell.input === 'number' }]" :name="cell.name" :value="edits[cell.name] ?? cell.value"
+									:aria-label="columns[index].label" @input="edit(cell.name, $event.target.value)">
 								<template v-else>
 									<span v-if="cell.indent" class="bo-tree-indent" aria-hidden="true">{{ '— '.repeat(cell.indent) }}</span>
 									<a v-if="cell.editHref" class="bo-cell-link" :href="cell.editHref">{{ cell.text === '' ? '(bez názvu)' : cell.text }}</a>
