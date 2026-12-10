@@ -1,8 +1,9 @@
 <script setup>
 // Formulář záznamu (data: FormProps::build + presenter). Odesílá se jako běžný POST na action
 // Nette formuláře; po uložení server přesměruje (JSON redirect), při chybě vrátí stránku s chybami.
-import { onBeforeUnmount, onMounted, provide, reactive, ref } from 'vue';
+import { onBeforeUnmount, onMounted, provide, ref } from 'vue';
 import { app } from '../router.js';
+import { formModel } from '../formModel.js';
 import Field from '../fields/Field.vue';
 import Icon from '../components/Icon.vue';
 
@@ -19,15 +20,7 @@ const props = defineProps({
 });
 
 // Hodnoty polí podle HTML jména (kvůli podmíněným polím a hlídání změn).
-const model = reactive({});
-
-for (const section of props.sections) {
-	for (const field of section.fields) {
-		for (const control of field.mutations ?? [field]) {
-			model[control.name] = control.value;
-		}
-	}
-}
+const model = formModel({ sections: props.sections });
 
 const dirty = ref(false);
 const saveButton = ref(null);

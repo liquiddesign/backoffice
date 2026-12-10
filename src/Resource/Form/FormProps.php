@@ -20,6 +20,9 @@ use Nette\Utils\Arrays;
  *     fileInfo?: array<string, array{string, string|null, int|null}>,
  *     relationLabels?: array<string, string|array<string, string>>,
  *     lookupUrl?: \Closure(string): string,
+ *     formRows?: array<string, list<\Backoffice\Resource\Form\FormRow>>,
+ *     rowImageUrl?: \Closure(string, mixed): ?string,
+ *     rowLinkUrl?: \Closure(string, array<string, mixed>): string,
  *     richText?: \Backoffice\Resource\Form\RichTextEditor|null,
  *     richTextUploadUrl?: \Closure(string): string
  * }
@@ -42,6 +45,7 @@ final class FormProps
 		Field::TYPE_UPLOADS,
 		Field::TYPE_RELATION,
 		Field::TYPE_RELATIONS,
+		Field::TYPE_ROWS,
 		Field::TYPE_RICH_TEXT,
 		Field::TYPE_LOCALE_RICH_TEXT,
 	];
@@ -114,6 +118,10 @@ final class FormProps
 			'counter' => $field->getCounter(),
 			'code' => $field->isCode(),
 		];
+
+		if ($field->type === Field::TYPE_ROWS) {
+			return $props + self::rows($form, $field, $context);
+		}
 
 		$whenField = $field->getVisibleWhenField();
 
@@ -204,6 +212,66 @@ final class FormProps
 		}
 
 		return $props;
+	}
+
+	/**
+	 * Vnořený seznam: sloupce (pole řádku) a řádky z ResourceDefinition::formRows() s ovládacími
+	 * prvky kontejneru pole → klíč řádku → pole řádku.
+	 * @param FormContext $context
+	 * @return array<string, mixed>
+	 */
+	private static function rows(Form $form, Field $field, array $context): array
+	{
+		$container = $form->getComponent($field->name);
+		\assert($container instanceof \Nette\Forms\Container);
+		$columns = [];
+
+		foreach ($field->getRowColumns() as $name => $column) {
+			$columns[] = ['name' => $name, 'type' => $column['type'], 'label' => $column['label'], 'placeholder' => $column['placeholder']];
+		}
+
+		$rows = [];
+
+		foreach (($context['formRows'] ?? [])[$field->name] ?? [] as $row) {
+			$rowContainer = $container->getComponent($row->key, false);
+
+			if (!$rowContainer instanceof \Nette\Forms\Container) {
+				continue;
+			}
+
+			$cells = [];
+
+			foreach ($field->getRowColumns() as $name => $column) {
+				$control = $rowContainer->getComponent($name);
+				\assert($control instanceof BaseControl);
+				$cells[$name] = self::control($control);
+
+				if ($column['type'] !== Field::ROW_IMAGE) {
+					continue;
+				}
+
+				$cells[$name]['value'] = '';
+				$cells[$name]['accept'] = (string) ($control->getControlPrototype()->getAttribute('accept') ?? '');
+			}
+
+			$rows[] = [
+				'key' => $row->key,
+				'label' => $row->label,
+				'note' => $row->note,
+				'thumb' => $row->image !== null && isset($context['rowImageUrl']) ? $context['rowImageUrl']($row->image[0], $row->image[1]) : null,
+				'href' => $row->link !== null && isset($context['rowLinkUrl']) ? $context['rowLinkUrl']($row->link, $row->linkArgs) : null,
+				'cells' => (object) $cells,
+			];
+		}
+
+		return [
+			'name' => $field->name,
+			'columns' => $columns,
+			'rows' => $rows,
+			'sortColumn' => $field->getRowSortColumn(),
+			'emptyText' => $field->getRowsEmptyText(),
+			'errors' => [],
+		];
 	}
 
 	/**

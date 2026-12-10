@@ -63,10 +63,10 @@ Zatím umí: seznam (hledání, filtry, řazení, stránkování, výběr a hrom
 „Uložit vše“, pořadí přetažením i šipkami, smazání, Vrátit) a formulář (text, textarea, číslo,
 zaškrtávátko, výběr, datum, datum a čas, jazykové texty s vlajkou, obrázek s náhledem a přetažením, soubor (současný s odkazem a velikostí, odstranění
 po uložení) a víc souborů najednou (hlídá max_file_uploads), vazba a víc vazeb s hledáním (signál lookup!,
-štítky), formátovaný text (editor aplikace přes RichTextEditor — Vue načte
+štítky), vnořený seznam (pole řádků, pořadí přetažením i šipkami), formátovaný text (editor aplikace přes RichTextEditor — Vue načte
 jeho skripty jednou a při odchodu ze stránky zavolá `BackofficeRichText.destroy(textarea)`);
 podmíněná pole, Ctrl S, hlídání neuložených změn). Úprava v řádku (`FormFields compact`) dává
-jazykové texty vedle sebe a obrázek na jeden řádek s tlačítky. Chybí: vnořené seznamy,
+jazykové texty vedle sebe a obrázek na jeden řádek s tlačítky. Chybí:
 další vlastní obrazovky (strom…), stránka nastavení, „Kde se používá“, import.
 
 ## Build

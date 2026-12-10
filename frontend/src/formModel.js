@@ -1,12 +1,21 @@
 // Hodnoty polí z FormProps jako reaktivní objekt podle HTML jména.
 import { reactive } from 'vue';
 
+// Ovládací prvky pole: jazykové verze, buňky řádků vnořeného seznamu, jinak pole samo.
+function controls(field) {
+	if (field.type === 'rows') {
+		return field.rows.flatMap((row) => Object.values(row.cells));
+	}
+
+	return field.mutations ?? [field];
+}
+
 export function formModel(form) {
 	const model = reactive({});
 
 	for (const section of form?.sections ?? []) {
 		for (const field of section.fields) {
-			for (const control of field.mutations ?? [field]) {
+			for (const control of controls(field)) {
 				model[control.name] = control.value;
 			}
 		}
