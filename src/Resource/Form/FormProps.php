@@ -18,6 +18,8 @@ use Nette\Utils\Arrays;
  * @phpstan-type FormContext array{
  *     imageUrls?: array<string, string>,
  *     fileInfo?: array<string, array{string, string|null, int|null}>,
+ *     relationLabels?: array<string, string|array<string, string>>,
+ *     lookupUrl?: \Closure(string): string,
  *     richText?: \Backoffice\Resource\Form\RichTextEditor|null,
  *     richTextUploadUrl?: \Closure(string): string
  * }
@@ -38,6 +40,8 @@ final class FormProps
 		Field::TYPE_IMAGE,
 		Field::TYPE_FILE,
 		Field::TYPE_UPLOADS,
+		Field::TYPE_RELATION,
+		Field::TYPE_RELATIONS,
 		Field::TYPE_RICH_TEXT,
 		Field::TYPE_LOCALE_RICH_TEXT,
 	];
@@ -180,6 +184,23 @@ final class FormProps
 
 		if ($field->type === Field::TYPE_UPLOADS) {
 			$props['maxFiles'] = FormFactory::maxFileUploads();
+		}
+
+		if ($field->type === Field::TYPE_RELATION || $field->type === Field::TYPE_RELATIONS) {
+			// Hledání přes signál lookup! presenteru; popisky vybraných z ResourcePresenter::relationLabels().
+			$props['lookupUrl'] = isset($context['lookupUrl']) ? $context['lookupUrl']($field->name) : null;
+			$labels = ($context['relationLabels'] ?? [])[$field->name] ?? null;
+
+			if ($field->type === Field::TYPE_RELATION) {
+				$props['selectedLabel'] = \is_string($labels) ? $labels : '';
+			} else {
+				$keys = FormFactory::relationKeys($control->getValue());
+				$props['value'] = \implode(',', $keys);
+				$props['chips'] = \array_map(static fn (string $key): array => [
+					'id' => $key,
+					'label' => \is_array($labels) ? ($labels[$key] ?? $key) : $key,
+				], $keys);
+			}
 		}
 
 		return $props;

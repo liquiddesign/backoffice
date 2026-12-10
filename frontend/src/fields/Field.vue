@@ -5,6 +5,7 @@ import { computed, inject } from 'vue';
 import LangPill from '../components/LangPill.vue';
 import FileField from './FileField.vue';
 import ImageField from './ImageField.vue';
+import RelationField from './RelationField.vue';
 import RichText from './RichText.vue';
 
 const props = defineProps({ field: { type: Object, required: true } });
@@ -60,6 +61,8 @@ function update(control, value) {
 	<ImageField v-else-if="visible && field.type === 'image'" :field="field" />
 
 	<FileField v-else-if="visible && ['file', 'uploads'].includes(field.type)" :field="field" />
+
+	<RelationField v-else-if="visible && ['relation', 'relations'].includes(field.type)" :field="field" />
 
 	<div v-else-if="visible" class="bo-field">
 		<label :for="field.id">{{ field.label }} <span v-if="field.required" class="bo-req" aria-hidden="true">*</span></label>
