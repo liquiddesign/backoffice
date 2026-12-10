@@ -29,6 +29,7 @@ final class FormProps
 		Field::TYPE_DATETIME,
 		Field::TYPE_LOCALE_TEXT,
 		Field::TYPE_LOCALE_TEXTAREA,
+		Field::TYPE_IMAGE,
 	];
 
 	public static function supports(FormBuilder $builder): bool
@@ -45,9 +46,10 @@ final class FormProps
 	/**
 	 * @param array<string, list<\Backoffice\Resource\Form\Field>> $sections název sekce → pole
 	 * @param list<string> $mutations
+	 * @param array<string, string> $imageUrls náhledy obrázků záznamu: jméno pole → adresa
 	 * @return array{action: string, hidden: list<array{name: string, value: string}>, errors: list<string>, sections: list<array{title: string, fields: list<array<string, mixed>>}>}
 	 */
-	public static function build(Form $form, array $sections, array $mutations): array
+	public static function build(Form $form, array $sections, array $mutations, array $imageUrls = []): array
 	{
 		// Jako při vykreslení v Latte: Nette teprve teď přidá skryté pole se signálem (_do)
 		// a token proti CSRF dostane hodnotu.
@@ -66,7 +68,7 @@ final class FormProps
 			$items = [];
 
 			foreach ($fields as $field) {
-				$items[] = self::field($form, $field, $mutations);
+				$items[] = self::field($form, $field, $mutations, $imageUrls);
 			}
 
 			$result[] = ['title' => (string) $title, 'fields' => $items];
@@ -82,9 +84,10 @@ final class FormProps
 
 	/**
 	 * @param list<string> $mutations
+	 * @param array<string, string> $imageUrls
 	 * @return array<string, mixed>
 	 */
-	private static function field(Form $form, Field $field, array $mutations): array
+	private static function field(Form $form, Field $field, array $mutations, array $imageUrls): array
 	{
 		$props = [
 			'type' => $field->type,
@@ -119,8 +122,19 @@ final class FormProps
 
 		$control = $form->getComponent($field->name);
 		\assert($control instanceof BaseControl);
+		$props += self::control($control) + ['prefix' => $field->getPrefix()];
 
-		return $props + self::control($control) + ['prefix' => $field->getPrefix()];
+		if ($field->type === Field::TYPE_IMAGE) {
+			// Hodnota souborového pole se neposílá zpět; náhled je současný obrázek záznamu.
+			$remove = $form->getComponent($field->name . FormFactory::REMOVE_SUFFIX);
+			\assert($remove instanceof Checkbox);
+			$props['value'] = '';
+			$props['imageUrl'] = $imageUrls[$field->name] ?? null;
+			$props['accept'] = (string) ($control->getControlPrototype()->getAttribute('accept') ?? '');
+			$props['remove'] = ['id' => $remove->getHtmlId(), 'name' => $remove->getHtmlName(), 'value' => (bool) $remove->getValue()];
+		}
+
+		return $props;
 	}
 
 	/**

@@ -57,7 +57,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<form method="post" :action="action" class="bo-form" novalidate @submit="beforeSubmit">
+	<form method="post" :action="action" enctype="multipart/form-data" class="bo-form" novalidate @submit="beforeSubmit">
 		<input v-for="input in hidden" :key="input.name" type="hidden" :name="input.name" :value="input.value">
 		<div v-for="error in errors" :key="error" class="bo-flash bo-flash-error" role="alert"><span>{{ error }}</span></div>
 		<div v-if="lockReason" class="bo-notice bo-notice-warn" role="status"><Icon name="alert" /><span>{{ lockReason }}</span></div>

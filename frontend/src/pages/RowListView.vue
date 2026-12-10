@@ -197,8 +197,8 @@ const cards = props.layout === 'cards';
 						</span>
 					</div>
 					<div v-if="row.open && editForm" class="bo-rowlist-edit">
-						<form method="post" :action="editForm.action" class="bo-form-stack" novalidate>
-							<FormFields :form="editForm" :model="editModel" />
+						<form method="post" :action="editForm.action" enctype="multipart/form-data" class="bo-form-stack bo-form-compact" novalidate>
+							<FormFields :form="editForm" :model="editModel" compact />
 							<div class="bo-form-actions">
 								<span class="bo-grow"></span>
 								<!-- Mazání má vlastní formulář: z editačního by odešlo i jeho _do=form-submit. -->
@@ -217,8 +217,8 @@ const cards = props.layout === 'cards';
 						<span class="bo-rowlist-main"><strong>{{ texts.newTitle }}</strong><small v-if="texts.newText">{{ texts.newText }}</small></span>
 					</div>
 					<div class="bo-rowlist-edit">
-						<form method="post" :action="editForm.action" class="bo-form-stack" novalidate>
-							<FormFields :form="editForm" :model="editModel" />
+						<form method="post" :action="editForm.action" enctype="multipart/form-data" class="bo-form-stack bo-form-compact" novalidate>
+							<FormFields :form="editForm" :model="editModel" compact />
 							<div class="bo-form-actions">
 								<span class="bo-grow"></span>
 								<a class="bo-btn bo-btn-ghost bo-btn-sm" :href="closeHref" data-bo-keep-scroll>Zrušit</a>

@@ -3,6 +3,7 @@
 // z Nette formuláře, odesílá se jako běžný POST.
 import { computed, inject } from 'vue';
 import LangPill from '../components/LangPill.vue';
+import ImageField from './ImageField.vue';
 
 const props = defineProps({ field: { type: Object, required: true } });
 const model = inject('model');
@@ -51,6 +52,8 @@ function update(control, value) {
 		<span v-if="field.errors.length" class="bo-field-error">{{ field.errors.join(' ') }}</span>
 		<p v-if="field.description" class="bo-help">{{ field.description }}</p>
 	</div>
+
+	<ImageField v-else-if="visible && field.type === 'image'" :field="field" />
 
 	<div v-else-if="visible" class="bo-field">
 		<label :for="field.id">{{ field.label }} <span v-if="field.required" class="bo-req" aria-hidden="true">*</span></label>

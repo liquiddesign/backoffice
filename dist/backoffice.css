@@ -880,3 +880,26 @@ button.bo-cal-day:hover, a.bo-cal-day:hover { outline: 1px solid #b9a3cc; }
 @media (max-width: 600px) {
 	.bo-cards { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Pole obrázku ve Vue (ImageField) a kompaktní formulář úpravy v seznamu (RowListView) */
+.bo-image.is-dragover .bo-image-drop { border-color: var(--adm-primary); background: var(--adm-primary-soft); }
+.bo-image-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.bo-image-compact { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 2px; border-radius: var(--adm-radius-sm); outline: 1.5px dashed transparent; outline-offset: 2px; }
+.bo-image-compact.is-dragover { outline-color: var(--adm-primary); background: var(--adm-primary-soft); }
+.bo-image-compact.is-invalid .bo-image-compact-thumb { border-color: var(--adm-danger); }
+.bo-image-compact-label { font-size: 12px; font-weight: 500; color: var(--adm-muted); white-space: nowrap; }
+.bo-image-compact-thumb { flex: none; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--adm-line); background: var(--adm-primary-soft); color: var(--adm-primary); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.bo-image-compact-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.bo-image-compact .bo-help { min-width: 0; flex: 1 1 auto; }
+.bo-image-pick { cursor: pointer; }
+.bo-image-pick:focus-within { outline: 2px solid var(--adm-primary); outline-offset: 2px; }
+.bo-form-compact { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.bo-form-compact > * { flex: 1 1 100%; margin-bottom: 0; }
+.bo-form-compact > .bo-field-image-compact { flex: 1 1 360px; min-width: 0; }
+.bo-form-compact > .bo-form-actions { flex: 0 1 auto; margin-top: 0; margin-left: auto; }
+.bo-form-compact .bo-locale-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.bo-form-compact .bo-field legend { font-size: 12px; font-weight: 500; color: var(--adm-muted); margin-bottom: 5px; }
+.bo-form-compact .bo-field > label:not(.bo-check) { font-size: 12px; font-weight: 500; color: var(--adm-muted); }
+@media (max-width: 720px) {
+	.bo-form-compact .bo-locale-grid { grid-template-columns: 1fr; }
+}

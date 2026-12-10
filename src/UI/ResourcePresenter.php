@@ -915,7 +915,7 @@ final class ResourcePresenter extends BackofficePresenter
 
 		if ($this->isVueAgenda()) {
 			$template = $this->template;
-			$this->sendPage('ResourceForm', FormProps::build($this['form'], $template->sections, $this->mutations()) + [
+			$this->sendPage('ResourceForm', FormProps::build($this['form'], $template->sections, $this->mutations(), $this->imageUrls()) + [
 				'isNew' => $this->entity === null,
 				'lockReason' => $template->lockReason,
 				'notices' => \array_map(static fn (array $notice): array => ['level' => $notice[0], 'text' => $notice[1]], $template->notices),

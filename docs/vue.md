@@ -61,8 +61,9 @@ jinak zůstane v Latte sama. Vrácení = slug z `vue:` smazat. Až budou ve Vue 
 
 Zatím umí: seznam (hledání, filtry, řazení, stránkování, výběr a hromadné akce, úpravy v řádku,
 „Uložit vše“, pořadí přetažením i šipkami, smazání, Vrátit) a formulář (text, textarea, číslo,
-zaškrtávátko, výběr, datum, datum a čas, jazykové texty s vlajkou; podmíněná pole, Ctrl S,
-hlídání neuložených změn). Chybí: obrázky a soubory, vazby, formátovaný text, vnořené seznamy,
+zaškrtávátko, výběr, datum, datum a čas, jazykové texty s vlajkou, obrázek s náhledem a přetažením;
+podmíněná pole, Ctrl S, hlídání neuložených změn). Úprava v řádku (`FormFields compact`) dává
+jazykové texty vedle sebe a obrázek na jeden řádek s tlačítky. Chybí: soubory, vazby, formátovaný text, vnořené seznamy,
 další vlastní obrazovky (strom…), stránka nastavení, „Kde se používá“, import.
 
 ## Build

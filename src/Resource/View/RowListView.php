@@ -222,7 +222,7 @@ final class RowListView extends ListView
 		unset($state['editForm']);
 
 		return $state + [
-			'editForm' => $editForm !== null ? FormProps::build($editForm, ['' => $this->formFields()], $this->mutations()) : null,
+			'editForm' => $editForm !== null ? FormProps::build($editForm, ['' => $this->formFields()], $this->mutations(), $this->presenter()->formContext()['imageUrls']) : null,
 			'reorderUrl' => $state['canReorder'] ? $this->link('reorder!') : null,
 		];
 	}

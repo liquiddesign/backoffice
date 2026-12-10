@@ -8,10 +8,13 @@ const props = defineProps({
 	form: { type: Object, required: true },
 	model: { type: Object, required: true },
 	onTouch: { type: Function, default: () => {} },
+	// Úprava v seznamu: lokalizovaná pole vedle sebe, obrázek na jeden řádek.
+	compact: Boolean,
 });
 
 provide('model', props.model);
 provide('touch', () => props.onTouch());
+provide('compact', props.compact);
 </script>
 
 <template>
