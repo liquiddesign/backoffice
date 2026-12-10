@@ -2,6 +2,7 @@
 // na tutéž adresu, jen s hlavičkami X-Requested-With a X-Backoffice-Page. Odpovědí je stránka
 // (komponenta + data + shell) nebo {redirect: url} po uložení; cokoli jiného (Latte agenda,
 // chybová stránka, soubor) se otevře normálně.
+import { saveEditors } from './richText.js';
 import { reactive } from 'vue';
 
 // Stránky, které tahle sestava aplikace umí (nastaví App.vue).
@@ -155,6 +156,7 @@ document.addEventListener('submit', (event) => {
 	}
 
 	event.preventDefault();
+	saveEditors();
 	const data = new FormData(form, submitter || undefined);
 
 	if ((form.getAttribute('method') || 'get').toLowerCase() === 'get') {

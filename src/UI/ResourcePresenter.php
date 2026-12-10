@@ -671,6 +671,20 @@ final class ResourcePresenter extends BackofficePresenter
 		];
 	}
 
+	/**
+	 * Kontext pro FormProps::build(): náhledy obrázků, editor formátovaného textu a adresa
+	 * pro nahrání obrázku do něj.
+	 * @return array{imageUrls: array<string, string>, richText: \Backoffice\Resource\Form\RichTextEditor, richTextUploadUrl: \Closure(string): string}
+	 */
+	public function formPropsContext(): array
+	{
+		return [
+			'imageUrls' => $this->imageUrls(),
+			'richText' => $this->richText,
+			'richTextUploadUrl' => fn (string $field): string => $this->link('//richTextUpload!', ['field' => $field]),
+		];
+	}
+
 	public function entityTitle(Entity $entity): string
 	{
 		foreach ($this->getDefinition()->buildList()->getColumns() as $column) {
@@ -915,7 +929,7 @@ final class ResourcePresenter extends BackofficePresenter
 
 		if ($this->isVueAgenda()) {
 			$template = $this->template;
-			$this->sendPage('ResourceForm', FormProps::build($this['form'], $template->sections, $this->mutations(), $this->imageUrls()) + [
+			$this->sendPage('ResourceForm', FormProps::build($this['form'], $template->sections, $this->mutations(), $this->formPropsContext()) + [
 				'isNew' => $this->entity === null,
 				'lockReason' => $template->lockReason,
 				'notices' => \array_map(static fn (array $notice): array => ['level' => $notice[0], 'text' => $notice[1]], $template->notices),

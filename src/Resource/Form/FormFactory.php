@@ -257,11 +257,11 @@ final class FormFactory
 	}
 
 	/**
-	 * Atributy textarea formátovaného textu: nastavení editoru (RichTextEditor::config() + pole,
-	 * s Field::richTextUploads() i uploadUrl) a skripty, které balíkový JS načte (viz RichTextEditor).
-	 * @return array<string, string>
+	 * Nastavení editoru jednoho pole: RichTextEditor::config(), navrch Field::editorOptions()
+	 * a adresa pro nahrání obrázku (Field::richTextUploads()).
+	 * @return array<string, mixed>
 	 */
-	public static function richTextAttributes(Field $field, ?string $mutation, ?RichTextEditor $editor, bool $invalid, ?string $uploadUrl = null): array
+	public static function richTextConfig(Field $field, ?string $mutation, ?RichTextEditor $editor, ?string $uploadUrl = null): array
 	{
 		$config = $field->getEditorOptions() + ($editor?->config($field, $mutation) ?? []);
 
@@ -269,9 +269,19 @@ final class FormFactory
 			$config['uploadUrl'] = $uploadUrl;
 		}
 
+		return $config;
+	}
+
+	/**
+	 * Atributy textarea formátovaného textu: nastavení editoru (RichTextEditor::config() + pole,
+	 * s Field::richTextUploads() i uploadUrl) a skripty, které balíkový JS načte (viz RichTextEditor).
+	 * @return array<string, string>
+	 */
+	public static function richTextAttributes(Field $field, ?string $mutation, ?RichTextEditor $editor, bool $invalid, ?string $uploadUrl = null): array
+	{
 		return [
 			'class' => 'bo-input bo-richtext' . ($invalid ? ' is-invalid' : ''),
-			'data-bo-richtext' => Json::encode((object) $config),
+			'data-bo-richtext' => Json::encode((object) self::richTextConfig($field, $mutation, $editor, $uploadUrl)),
 			'data-bo-richtext-scripts' => Json::encode($editor?->scripts() ?? []),
 		];
 	}

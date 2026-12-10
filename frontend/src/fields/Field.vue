@@ -4,6 +4,7 @@
 import { computed, inject } from 'vue';
 import LangPill from '../components/LangPill.vue';
 import ImageField from './ImageField.vue';
+import RichText from './RichText.vue';
 
 const props = defineProps({ field: { type: Object, required: true } });
 const model = inject('model');
@@ -17,6 +18,7 @@ const visible = computed(() => {
 const isText = (type) => ['text', 'integer', 'date', 'datetime'].includes(type);
 const inputType = (control) => control.htmlType || (props.field.type === 'integer' ? 'number' : 'text');
 const multiline = computed(() => ['textarea', 'localeTextarea'].includes(props.field.type));
+const rich = computed(() => ['richText', 'localeRichText'].includes(props.field.type));
 
 function update(control, value) {
 	model[control.name] = value;
@@ -27,12 +29,13 @@ function update(control, value) {
 <template>
 	<fieldset v-if="visible && field.mutations" class="bo-field bo-field-locale">
 		<legend>{{ field.label }} <span v-if="field.required" class="bo-req" aria-hidden="true">*</span></legend>
-		<div class="bo-locale-grid">
+		<div :class="['bo-locale-grid', { 'is-stacked': rich }]">
 			<div v-for="control in field.mutations" :key="control.code" class="bo-locale-item">
 				<label :for="control.id" class="bo-locale-label"><LangPill :code="control.code" /></label>
 				<div :class="{ 'bo-input-group': control.prefix }" style="flex: 1; min-width: 0">
 					<span v-if="control.prefix" class="bo-input-prefix">{{ control.prefix }}</span>
-					<textarea v-if="multiline" :id="control.id" :name="control.name" :class="['bo-input', { 'is-invalid': control.errors.length, 'bo-code': field.code }]"
+					<RichText v-if="rich" :control="control" :scripts="field.editorScripts" :required="field.required" />
+					<textarea v-else-if="multiline" :id="control.id" :name="control.name" :class="['bo-input', { 'is-invalid': control.errors.length, 'bo-code': field.code }]"
 						:required="field.required" :disabled="control.disabled" :value="model[control.name]" @input="update(control, $event.target.value)"></textarea>
 					<input v-else :id="control.id" :type="inputType(control)" :name="control.name" :class="['bo-input', { 'is-invalid': control.errors.length, 'bo-code': field.code }]"
 						:required="field.required" :disabled="control.disabled" :value="model[control.name]" @input="update(control, $event.target.value)">
@@ -62,6 +65,7 @@ function update(control, value) {
 			<option v-if="field.prompt !== null" value="">{{ field.prompt }}</option>
 			<option v-for="item in field.items" :key="item.value" :value="item.value">{{ item.label }}</option>
 		</select>
+		<RichText v-else-if="rich" :control="field" :scripts="field.editorScripts" :required="field.required" />
 		<textarea v-else-if="field.type === 'textarea'" :id="field.id" :name="field.name" :class="['bo-input', { 'is-invalid': field.errors.length, 'bo-code': field.code }]"
 			:required="field.required" :disabled="field.disabled" :value="model[field.name]" @input="update(field, $event.target.value)"></textarea>
 		<div v-else-if="isText(field.type)" :class="{ 'bo-input-group': field.prefix }">

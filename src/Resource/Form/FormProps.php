@@ -30,6 +30,8 @@ final class FormProps
 		Field::TYPE_LOCALE_TEXT,
 		Field::TYPE_LOCALE_TEXTAREA,
 		Field::TYPE_IMAGE,
+		Field::TYPE_RICH_TEXT,
+		Field::TYPE_LOCALE_RICH_TEXT,
 	];
 
 	public static function supports(FormBuilder $builder): bool
@@ -46,10 +48,12 @@ final class FormProps
 	/**
 	 * @param array<string, list<\Backoffice\Resource\Form\Field>> $sections název sekce → pole
 	 * @param list<string> $mutations
-	 * @param array<string, string> $imageUrls náhledy obrázků záznamu: jméno pole → adresa
+	 * @param array{imageUrls?: array<string, string>, richText?: \Backoffice\Resource\Form\RichTextEditor|null, richTextUploadUrl?: \Closure(string): string} $context
+	 *     náhledy obrázků záznamu (jméno pole → adresa), editor formátovaného textu a adresa pro
+	 *     nahrání obrázku do něj (jméno pole → adresa signálu) — viz ResourcePresenter::formPropsContext()
 	 * @return array{action: string, hidden: list<array{name: string, value: string}>, errors: list<string>, sections: list<array{title: string, fields: list<array<string, mixed>>}>}
 	 */
-	public static function build(Form $form, array $sections, array $mutations, array $imageUrls = []): array
+	public static function build(Form $form, array $sections, array $mutations, array $context = []): array
 	{
 		// Jako při vykreslení v Latte: Nette teprve teď přidá skryté pole se signálem (_do)
 		// a token proti CSRF dostane hodnotu.
@@ -68,7 +72,7 @@ final class FormProps
 			$items = [];
 
 			foreach ($fields as $field) {
-				$items[] = self::field($form, $field, $mutations, $imageUrls);
+				$items[] = self::field($form, $field, $mutations, $context);
 			}
 
 			$result[] = ['title' => (string) $title, 'fields' => $items];
@@ -84,10 +88,10 @@ final class FormProps
 
 	/**
 	 * @param list<string> $mutations
-	 * @param array<string, string> $imageUrls
+	 * @param array{imageUrls?: array<string, string>, richText?: \Backoffice\Resource\Form\RichTextEditor|null, richTextUploadUrl?: \Closure(string): string} $context
 	 * @return array<string, mixed>
 	 */
-	private static function field(Form $form, Field $field, array $mutations, array $imageUrls): array
+	private static function field(Form $form, Field $field, array $mutations, array $context): array
 	{
 		$props = [
 			'type' => $field->type,
@@ -106,6 +110,16 @@ final class FormProps
 			$props['visibleWhen'] = ['name' => $when->getHtmlName(), 'values' => \array_map('strval', $field->getVisibleWhenValues())];
 		}
 
+		$editor = $context['richText'] ?? null;
+		$uploadUrl = $field->isRichText() && $field->getRichTextUploadDirectory() !== null && isset($context['richTextUploadUrl'])
+			? $context['richTextUploadUrl']($field->name)
+			: null;
+
+		if ($field->isRichText()) {
+			// Skripty editoru načte Vue jednou; bez editoru zůstane textarea s HTML.
+			$props['editorScripts'] = $editor?->scripts() ?? [];
+		}
+
 		if ($field->isLocalized()) {
 			$container = $form->getComponent($field->name);
 			\assert($container instanceof \Nette\Forms\Container);
@@ -114,7 +128,13 @@ final class FormProps
 			foreach ($mutations as $mutation) {
 				$control = $container->getComponent($mutation);
 				\assert($control instanceof BaseControl);
-				$props['mutations'][] = self::control($control) + ['code' => $mutation, 'prefix' => $field->getPrefix($mutation)];
+				$item = self::control($control) + ['code' => $mutation, 'prefix' => $field->getPrefix($mutation)];
+
+				if ($field->isRichText()) {
+					$item['editor'] = (object) FormFactory::richTextConfig($field, $mutation, $editor, $uploadUrl);
+				}
+
+				$props['mutations'][] = $item;
 			}
 
 			return $props;
@@ -124,12 +144,16 @@ final class FormProps
 		\assert($control instanceof BaseControl);
 		$props += self::control($control) + ['prefix' => $field->getPrefix()];
 
+		if ($field->isRichText()) {
+			$props['editor'] = (object) FormFactory::richTextConfig($field, null, $editor, $uploadUrl);
+		}
+
 		if ($field->type === Field::TYPE_IMAGE) {
 			// Hodnota souborového pole se neposílá zpět; náhled je současný obrázek záznamu.
 			$remove = $form->getComponent($field->name . FormFactory::REMOVE_SUFFIX);
 			\assert($remove instanceof Checkbox);
 			$props['value'] = '';
-			$props['imageUrl'] = $imageUrls[$field->name] ?? null;
+			$props['imageUrl'] = ($context['imageUrls'] ?? [])[$field->name] ?? null;
 			$props['accept'] = (string) ($control->getControlPrototype()->getAttribute('accept') ?? '');
 			$props['remove'] = ['id' => $remove->getHtmlId(), 'name' => $remove->getHtmlName(), 'value' => (bool) $remove->getValue()];
 		}

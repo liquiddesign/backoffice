@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
 			<span class="bo-spacer"></span>
 			<a v-if="dirty" class="bo-btn bo-btn-ghost" :href="backHref" @click="app.dirty = false">Zahodit změny</a>
 			<button type="submit" name="saveClose" value="Uložit a zavřít" class="bo-btn bo-btn-outline">Uložit a zavřít</button>
-			<button ref="saveButton" type="submit" name="save" value="Uložit" class="bo-btn bo-btn-primary">Uložit <kbd class="bo-kbd bo-hide-sm">Ctrl S</kbd></button>
+			<button ref="saveButton" type="submit" name="save" data-bo-save value="Uložit" class="bo-btn bo-btn-primary">Uložit <kbd class="bo-kbd bo-hide-sm">Ctrl S</kbd></button>
 		</div>
 	</form>
 

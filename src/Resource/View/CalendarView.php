@@ -139,7 +139,7 @@ final class CalendarView extends ListView
 			];
 		}
 
-		$formSections = fn (\Nette\Forms\Form $form): array => FormProps::build($form, ['' => $this->formFields()], $this->mutations());
+		$formSections = fn (\Nette\Forms\Form $form): array => FormProps::build($form, ['' => $this->formFields()], $this->mutations(), $this->presenter()->formPropsContext());
 		$marked = [];
 		$proposed = [];
 

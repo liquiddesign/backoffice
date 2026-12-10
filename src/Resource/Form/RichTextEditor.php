@@ -11,7 +11,8 @@ namespace Backoffice\Resource\Form;
  * načte, až je na stránce pole s formátovaným textem. Poslední skript musí nastavit
  * window.BackofficeRichText = { init(textarea, config, changed), save() } — init() editor
  * nad textarea spustí (changed() zavolá při každé úpravě, kvůli hlášce „Neuložené změny“),
- * save() přepíše obsah všech editorů zpátky do textarea před odesláním formuláře.
+ * save() přepíše obsah všech editorů zpátky do textarea před odesláním formuláře. Nepovinné
+ * destroy(textarea) editor zruší — volá ho Vue, když stránku zahodí bez znovunačtení.
  */
 interface RichTextEditor
 {
