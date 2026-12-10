@@ -3,6 +3,7 @@
 // z Nette formuláře, odesílá se jako běžný POST.
 import { computed, inject } from 'vue';
 import LangPill from '../components/LangPill.vue';
+import FileField from './FileField.vue';
 import ImageField from './ImageField.vue';
 import RichText from './RichText.vue';
 
@@ -57,6 +58,8 @@ function update(control, value) {
 	</div>
 
 	<ImageField v-else-if="visible && field.type === 'image'" :field="field" />
+
+	<FileField v-else-if="visible && ['file', 'uploads'].includes(field.type)" :field="field" />
 
 	<div v-else-if="visible" class="bo-field">
 		<label :for="field.id">{{ field.label }} <span v-if="field.required" class="bo-req" aria-hidden="true">*</span></label>

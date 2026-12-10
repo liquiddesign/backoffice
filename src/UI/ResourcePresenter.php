@@ -672,14 +672,20 @@ final class ResourcePresenter extends BackofficePresenter
 	}
 
 	/**
-	 * Kontext pro FormProps::build(): náhledy obrázků, editor formátovaného textu a adresa
+	 * Kontext pro FormProps::build(): náhledy obrázků, soubory záznamu, editor formátovaného textu a adresa
 	 * pro nahrání obrázku do něj.
-	 * @return array{imageUrls: array<string, string>, richText: \Backoffice\Resource\Form\RichTextEditor, richTextUploadUrl: \Closure(string): string}
+	 * @return array{
+	 *     imageUrls: array<string, string>,
+	 *     fileInfo: array<string, array{string, string|null, int|null}>,
+	 *     richText: \Backoffice\Resource\Form\RichTextEditor,
+	 *     richTextUploadUrl: \Closure(string): string
+	 * }
 	 */
 	public function formPropsContext(): array
 	{
 		return [
 			'imageUrls' => $this->imageUrls(),
+			'fileInfo' => $this->fileInfo(),
 			'richText' => $this->richText,
 			'richTextUploadUrl' => fn (string $field): string => $this->link('//richTextUpload!', ['field' => $field]),
 		];

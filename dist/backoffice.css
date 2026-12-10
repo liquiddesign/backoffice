@@ -903,3 +903,4 @@ button.bo-cal-day:hover, a.bo-cal-day:hover { outline: 1px solid #b9a3cc; }
 @media (max-width: 720px) {
 	.bo-form-compact .bo-locale-grid { grid-template-columns: 1fr; }
 }
+.bo-image-drop.is-dragover { border-color: var(--adm-primary); background: var(--adm-primary-soft); }

@@ -15,6 +15,12 @@ use Nette\Utils\Arrays;
  * Formulář agendy jako data pro Vue komponentu ResourceForm. Vychází z hotového Nette formuláře
  * (FormFactory), takže jména polí, hodnoty, chyby i ochrana proti CSRF jsou tytéž: Vue ho odešle
  * jako běžný POST na $form->getAction() a presenter ho zpracuje beze změny.
+ * @phpstan-type FormContext array{
+ *     imageUrls?: array<string, string>,
+ *     fileInfo?: array<string, array{string, string|null, int|null}>,
+ *     richText?: \Backoffice\Resource\Form\RichTextEditor|null,
+ *     richTextUploadUrl?: \Closure(string): string
+ * }
  */
 final class FormProps
 {
@@ -30,6 +36,8 @@ final class FormProps
 		Field::TYPE_LOCALE_TEXT,
 		Field::TYPE_LOCALE_TEXTAREA,
 		Field::TYPE_IMAGE,
+		Field::TYPE_FILE,
+		Field::TYPE_UPLOADS,
 		Field::TYPE_RICH_TEXT,
 		Field::TYPE_LOCALE_RICH_TEXT,
 	];
@@ -48,8 +56,9 @@ final class FormProps
 	/**
 	 * @param array<string, list<\Backoffice\Resource\Form\Field>> $sections název sekce → pole
 	 * @param list<string> $mutations
-	 * @param array{imageUrls?: array<string, string>, richText?: \Backoffice\Resource\Form\RichTextEditor|null, richTextUploadUrl?: \Closure(string): string} $context
-	 *     náhledy obrázků záznamu (jméno pole → adresa), editor formátovaného textu a adresa pro
+	 * @param FormContext $context
+	 *     náhledy obrázků záznamu (jméno pole → adresa), soubory záznamu (jméno pole → [jméno, adresa
+	 *     nebo null, když na disku chybí, velikost]), editor formátovaného textu a adresa pro
 	 *     nahrání obrázku do něj (jméno pole → adresa signálu) — viz ResourcePresenter::formPropsContext()
 	 * @return array{action: string, hidden: list<array{name: string, value: string}>, errors: list<string>, sections: list<array{title: string, fields: list<array<string, mixed>>}>}
 	 */
@@ -88,7 +97,7 @@ final class FormProps
 
 	/**
 	 * @param list<string> $mutations
-	 * @param array{imageUrls?: array<string, string>, richText?: \Backoffice\Resource\Form\RichTextEditor|null, richTextUploadUrl?: \Closure(string): string} $context
+	 * @param FormContext $context
 	 * @return array<string, mixed>
 	 */
 	private static function field(Form $form, Field $field, array $mutations, array $context): array
@@ -148,14 +157,29 @@ final class FormProps
 			$props['editor'] = (object) FormFactory::richTextConfig($field, null, $editor, $uploadUrl);
 		}
 
-		if ($field->type === Field::TYPE_IMAGE) {
-			// Hodnota souborového pole se neposílá zpět; náhled je současný obrázek záznamu.
+		if (FormFactory::isUpload($field)) {
+			// Hodnota souborového pole se neposílá zpět; ukazuje se současný obrázek / soubor záznamu.
+			$props['value'] = '';
+			$props['accept'] = (string) ($control->getControlPrototype()->getAttribute('accept') ?? '');
+		}
+
+		if ($field->type === Field::TYPE_IMAGE || $field->type === Field::TYPE_FILE) {
 			$remove = $form->getComponent($field->name . FormFactory::REMOVE_SUFFIX);
 			\assert($remove instanceof Checkbox);
-			$props['value'] = '';
-			$props['imageUrl'] = ($context['imageUrls'] ?? [])[$field->name] ?? null;
-			$props['accept'] = (string) ($control->getControlPrototype()->getAttribute('accept') ?? '');
 			$props['remove'] = ['id' => $remove->getHtmlId(), 'name' => $remove->getHtmlName(), 'value' => (bool) $remove->getValue()];
+		}
+
+		if ($field->type === Field::TYPE_IMAGE) {
+			$props['imageUrl'] = ($context['imageUrls'] ?? [])[$field->name] ?? null;
+		}
+
+		if ($field->type === Field::TYPE_FILE) {
+			$file = ($context['fileInfo'] ?? [])[$field->name] ?? null;
+			$props['file'] = $file !== null ? ['name' => $file[0], 'url' => $file[1], 'size' => $file[2]] : null;
+		}
+
+		if ($field->type === Field::TYPE_UPLOADS) {
+			$props['maxFiles'] = FormFactory::maxFileUploads();
 		}
 
 		return $props;
